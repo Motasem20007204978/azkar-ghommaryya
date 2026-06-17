@@ -28,24 +28,24 @@ for _name in ("Amiri", "Roboto"):
 AR_FONT = "Amiri"
 
 
-# ── Color palette — parchment page · midnight containers · gold+cream ─
+# ── Color palette — parchment page · dark green containers · gold + beige ─
 #
 # Page background : assets/images/background_.png  (warm cream parchment)
-# Containers      : midnight (#0A1933) — nav bar, top bar, all cards
-# Content in containers : warm cream TEXT_LT / muted cream TEXT_DIM
-# Page-level labels (on parchment directly) : GOLD  (visible on both)
+# Containers      : deep forest green — nav bar, top bar, all cards
+# Content in containers : warm beige TEXT_LT / muted beige TEXT_DIM
+# Accents         : GOLD (warm gold) on all dark backgrounds
 #
-NAV_BG       = (0.04, 0.10, 0.20, 0.96)   # deep midnight               nav / top bar
-CARD_BG      = (0.04, 0.10, 0.20, 0.90)   # deep midnight               all cards
-SAGE_CARD    = (0.04, 0.10, 0.20, 0.88)   # deep midnight               quick-access cards
-GREEN_BG     = (0.07, 0.26, 0.16, 1.00)   # deep forest green           prayer card
+NAV_BG       = (0.03, 0.13, 0.06, 0.96)   # deep forest green           nav / top bar
+CARD_BG      = (0.03, 0.13, 0.06, 0.90)   # deep forest green           all cards
+SAGE_CARD    = (0.03, 0.13, 0.06, 0.88)   # deep forest green           quick-access cards
+GREEN_BG     = (0.05, 0.22, 0.11, 1.00)   # medium forest green         prayer card
 AMBER_BG     = (0.44, 0.23, 0.04, 1.00)   # deep amber                  wird card
 GOLD         = (0.78, 0.56, 0.12, 1.00)   # warm gold accent
 GOLD_40      = (0.78, 0.56, 0.12, 0.40)
 GOLD_13      = (0.78, 0.56, 0.12, 0.13)
-TEXT_LT      = (0.94, 0.88, 0.74, 1.00)   # warm cream    main content on midnight
-TEXT_DIM     = (0.70, 0.62, 0.50, 1.00)   # muted cream   secondary on midnight
-DEEP_GREEN   = (0.06, 0.22, 0.13, 1.00)   # kept as accent (buttons etc.)
+TEXT_LT      = (0.94, 0.88, 0.74, 1.00)   # warm beige    main content on dark green
+TEXT_DIM     = (0.70, 0.62, 0.50, 1.00)   # muted beige   secondary on dark green
+DEEP_GREEN   = (0.04, 0.18, 0.08, 1.00)   # deep green accent (buttons etc.)
 TEXT_ON_DARK = (0.94, 0.88, 0.74, 1.00)   # same as TEXT_LT — nav icon labels
 WHITE        = (1, 1, 1, 1)
 

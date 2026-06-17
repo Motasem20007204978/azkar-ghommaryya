@@ -21,7 +21,7 @@ _MENU_ITEMS = [
     ("الأحزاب",  "ahzab"),
 ]
 
-_PANEL_COLOR = (0.04, 0.08, 0.18, 1.0)
+_PANEL_COLOR = (0.02, 0.10, 0.05, 1.0)
 _PANEL_W     = dp(260)
 
 
