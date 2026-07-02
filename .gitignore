@@ -11,3 +11,7 @@ wheels/
 
 # Runtime config (theme, user prefs)
 config.json
+
+# Buildozer & Android Build Outputs
+.buildozer/
+bin/

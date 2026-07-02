@@ -20,7 +20,7 @@ os.environ.setdefault("KIVY_NO_ENV_CONFIG", "1")
 from kivy.core.window import Window
 
 Window.size = (350, 550)
-Window.clearcolor = (0.03, 0.13, 0.06, 1)   # deep forest green
+Window.clearcolor = (0.07, 0.22, 0.09, 1)   # forest green
 
 # ── core.constants registers Amiri fonts as a side-effect of import ─
 import core.constants  # noqa: F401

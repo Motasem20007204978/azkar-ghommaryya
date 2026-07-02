@@ -11,7 +11,7 @@ from kivy.animation import Animation
 from core.constants import GOLD, image_path
 from presentation.widgets.labels import ArabicLabel
 
-_MIDNIGHT  = (0.04, 0.10, 0.20, 1.00)
+_GREEN     = (0.07, 0.22, 0.09, 1.00)   # dark forest green background
 _GOLD      = GOLD
 _GOLD_DIM  = (_GOLD[0], _GOLD[1], _GOLD[2], 0.55)
 _GOLD_SOFT = (_GOLD[0], _GOLD[1], _GOLD[2], 0.20)
@@ -20,14 +20,17 @@ _CREAM     = (0.94, 0.88, 0.74, 1.00)
 
 
 class _GlowRings(Widget):
-    def __init__(self, **kw):
+    def __init__(self, cx_frac=0.5, cy_frac=0.55, **kw):
         super().__init__(**kw)
+        self._cx_frac = cx_frac
+        self._cy_frac = cy_frac
         self.bind(pos=self._draw, size=self._draw)
 
     def _draw(self, *_):
         self.canvas.clear()
-        cx, cy = self.center
-        r = min(self.width, self.height) / 2
+        cx = self.x + self.width  * self._cx_frac
+        cy = self.y + self.height * self._cy_frac
+        r  = min(self.width, self.height) * 0.375   # same as 0.75/2 of screen width
         with self.canvas:
             Color(*_GOLD_GLOW)
             Ellipse(pos=(cx - r * 1.55, cy - r * 1.55), size=(r * 3.1,  r * 3.1))
@@ -52,7 +55,7 @@ class SplashScreen(Screen):
         def _bg(*_):
             root.canvas.before.clear()
             with root.canvas.before:
-                Color(*_MIDNIGHT)
+                Color(*_GREEN)
                 Rectangle(pos=root.pos, size=root.size)
                 Color(1, 1, 1, 0.05)
                 Rectangle(source=image_path("background_.png"),
@@ -64,12 +67,12 @@ class SplashScreen(Screen):
         root.bind(pos=_bg, size=_bg)
         _bg()
 
-        # Glow rings behind the logo
+        # Glow rings behind the logo — fills the full layout so pos_hint math is exact
         glow = _GlowRings(
-            size_hint=(0.75, None),
-            pos_hint={"center_x": 0.5, "center_y": 0.55},
+            cx_frac=0.5, cy_frac=0.55,
+            size_hint=(1, 1),
+            pos_hint={"x": 0, "y": 0},
         )
-        glow.bind(width=lambda inst, w: setattr(inst, "height", w))
         root.add_widget(glow)
 
         # Logo — natural aspect ratio, no distortion
@@ -96,7 +99,7 @@ class SplashScreen(Screen):
         self._try_navigate()
 
     def on_enter(self, *_):
-        Clock.schedule_once(self._on_timer_done, 5)
+        Clock.schedule_once(self._on_timer_done, 15)
 
     def _on_timer_done(self, _dt):
         self._timer_done = True
