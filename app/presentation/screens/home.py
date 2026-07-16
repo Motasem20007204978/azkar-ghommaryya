@@ -2,26 +2,29 @@ from kivy.uix.screenmanager import Screen, SlideTransition
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.widget import Widget
-from kivy.uix.behaviors import ButtonBehavior
 from kivy.metrics import dp, sp
 from kivy.app import App
 from kivymd.uix.label import MDIcon
+from kivymd.uix.card import MDCard
 
-from core.constants import SAGE_CARD, GOLD, TEXT_LT
+from core.constants import SAGE_CARD, GOLD, GOLD_40, TEXT_LT
 from core.arabic import ar
-from presentation.widgets.backgrounds import make_bg, draw_card, navy_bg
+from presentation.widgets.backgrounds import navy_bg
 from presentation.widgets.labels import ArabicLabel
 from presentation.widgets.cards import PrayerCard, WirdCard, HikmaCard
 from presentation.widgets.nav import NavBar, TopBar, _navigate
 from presentation.widgets.drawer import SideDrawer
 
 
-class _QuickCard(ButtonBehavior, BoxLayout):
+class _QuickCard(MDCard):
     """Small card: midnight background, circular gold icon bg, cream label."""
     def __init__(self, icon, label, target, **kw):
         super().__init__(orientation="vertical",
-                         padding=[dp(8), dp(10)], spacing=dp(6), **kw)
-        draw_card(self, fill=SAGE_CARD, radius=18, border_alpha=0.35)
+                         padding=[dp(8), dp(10)], spacing=dp(6),
+                         radius=[dp(18)], elevation=1, ripple_behavior=True,
+                         md_bg_color=list(SAGE_CARD), line_color=list(GOLD_40),
+                         **kw)
+        self._target = target
 
         # Icon inside circular gold-tinted background
         from kivy.uix.anchorlayout import AnchorLayout
@@ -42,7 +45,15 @@ class _QuickCard(ButtonBehavior, BoxLayout):
         self.add_widget(icon_area)
         self.add_widget(ArabicLabel(text=label, font_size=sp(15), bold=True,
                                     color=TEXT_LT, halign="center"))
-        self.bind(on_press=lambda _: _navigate(target))
+
+    def on_touch_down(self, touch):
+        # MDCard has no ButtonBehavior (mixing it in creates an MRO
+        # conflict with MDCard's own behavior chain), so fire navigation
+        # manually — mirrors the old ButtonBehavior on_press semantics.
+        handled = super().on_touch_down(touch)
+        if not touch.is_mouse_scrolling and self.collide_point(*touch.pos):
+            _navigate(self._target)
+        return handled
 
 
 class HomeScreen(Screen):

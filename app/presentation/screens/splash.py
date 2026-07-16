@@ -99,7 +99,7 @@ class SplashScreen(Screen):
         self._try_navigate()
 
     def on_enter(self, *_):
-        Clock.schedule_once(self._on_timer_done, 15)
+        Clock.schedule_once(self._on_timer_done, 3)
 
     def _on_timer_done(self, _dt):
         self._timer_done = True

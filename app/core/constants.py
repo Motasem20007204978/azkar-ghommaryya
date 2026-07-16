@@ -33,7 +33,7 @@ AR_FONT = "Amiri"
 # Content in containers : warm beige TEXT_LT / muted beige TEXT_DIM
 # Accents         : GOLD (warm gold) on all dark backgrounds
 #
-NAV_BG       = (0.07, 0.22, 0.09, 0.96)   # forest green                nav / top bar
+NAV_BG       = (0.07, 0.22, 0.09, 1.00)   # forest green                nav / top bar
 CARD_BG      = (0.07, 0.22, 0.09, 0.90)   # forest green                all cards
 SAGE_CARD    = (0.07, 0.22, 0.09, 0.88)   # forest green                quick-access cards
 GREEN_BG     = (0.07, 0.22, 0.09, 1.00)   # forest green                prayer card
@@ -46,6 +46,13 @@ TEXT_DIM     = (0.70, 0.62, 0.50, 1.00)   # muted beige   secondary on dark gree
 DEEP_GREEN   = (0.07, 0.22, 0.09, 1.00)   # forest green accent (buttons etc.)
 TEXT_ON_DARK = (0.94, 0.88, 0.74, 1.00)   # same as TEXT_LT — nav icon labels
 WHITE        = (1, 1, 1, 1)
+
+# Misbaha (tasbih) screen redesign — new names, distinct from the palette
+# above (used only where this exact tone is called for).
+COLOR_CREAM       = (0.969, 0.945, 0.902, 1.00)  # warm cream page background
+COLOR_GOLD        = (0.663, 0.439, 0.122, 1.00)  # #a9701f — ring fill / accent
+COLOR_TAN_BORDER  = (0.902, 0.863, 0.753, 1.00)  # #e6dcc0 — card border / ring track
+MUTED_BROWN       = (0.55, 0.45, 0.34, 1.00)     # unselected pill / muted label text
 
 
 def image_path(name: str) -> str:

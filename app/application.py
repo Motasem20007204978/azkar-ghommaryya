@@ -17,6 +17,7 @@ from kivymd.app import MDApp
 from domain.dhikr import DhikrSession
 from domain.favorites import FavoritesRepository
 from domain.prayer import PrayerSchedule
+from domain.tasbih_stats import TasbihStatsRepository
 
 # Data
 from data.azkar import AZKAR_MORNING, AZKAR_EVENING, POST_PRAYER
@@ -36,6 +37,7 @@ class ShadiliApp(MDApp):
 
         # ── Domain services ──────────────────────────────────────────
         self.favorites          = FavoritesRepository()
+        self.tasbih_stats       = TasbihStatsRepository()
         self.prayer_schedule    = PrayerSchedule()
         self.daily_wird_session = DhikrSession(DAILY_WIRD)
         self.wazifa_session     = DhikrSession(WAZIFA_SHADHILIYYA)
