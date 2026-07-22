@@ -39,7 +39,7 @@ uv sync --group dev
 azkar-app/
 ├── pyproject.toml              ← تعريف المشروع والتبعيات (uv)
 ├── uv.lock                     ← ملف القفل
-├── main.py                     ← نقطة الدخول (ft.run)
+├── main.py                     ← نقطة الدخول (ft.run) — يضيف src/ إلى sys.path
 ├── assets/
 │   ├── fonts/
 │   │   ├── Amiri-Regular.ttf
@@ -48,30 +48,31 @@ azkar-app/
 │   └── images/
 ├── tools/                      ← أدوات توليد الأصول (dev فقط)
 │
-├── core/                       ← أدوات مشتركة (بدون منطق أعمال)
-│   ├── arabic.py               ← ar(), ar_num() — تمرير مباشر (Flutter يشكّل العربية تلقائياً)
-│   └── theme.py                ← الألوان، مسارات الأصول، أسماء الخطوط
-│
-├── data/                       ← محتوى ثابت (قوائم الأذكار والأوراد)
-│   ├── azkar.py                ← أذكار الصباح / المساء / معقبات الصلاة
-│   ├── wird.py                 ← الورد اليومي، الوظيفة الشاذلية، الورد العام
-│   └── content.py              ← الحِكَم، الأدعية، أقسام الجمعة
-│
-├── domain/                     ← منطق الأعمال (بدون كود واجهة)
-│   ├── dhikr.py                ← DhikrSession — تتبع العداد والتقدم
-│   ├── favorites.py            ← FavoritesRepository — حفظ المفضلة (JSON)
-│   ├── tasbih_stats.py         ← TasbihStatsRepository — إحصائيات المسبحة اليومية
-│   ├── _storage.py             ← مخزن JSON بسيط (بديل Flet-native لـ Kivy JsonStore)
-│   └── prayer.py               ← PrayerSchedule — حساب أوقات الصلاة عبر adhanpy
-│
-└── presentation/
-    ├── controls/
-    │   ├── cards.py             ← PrayerCard, WirdCard, HikmaCard
-    │   └── nav.py               ← build_nav_bar, build_top_bar, go()
-    └── views/
-        ├── splash.py            ← شاشة البداية
-        ├── home.py              ← الرئيسية (صلاة + ورد + حكمة + وصول سريع + قائمة جانبية)
-        └── tasbih.py            ← المسبحة الرقمية
+└── src/
+    ├── core/                   ← أدوات مشتركة (بدون منطق أعمال)
+    │   ├── arabic.py           ← ar(), ar_num() — تمرير مباشر (Flutter يشكّل العربية تلقائياً)
+    │   └── theme.py            ← الألوان، مسارات الأصول، أسماء الخطوط
+    │
+    ├── data/                   ← محتوى ثابت (قوائم الأذكار والأوراد)
+    │   ├── azkar.py            ← أذكار الصباح / المساء / معقبات الصلاة
+    │   ├── wird.py             ← الورد اليومي، الوظيفة الشاذلية، الورد العام
+    │   └── content.py          ← الحِكَم، الأدعية، أقسام الجمعة
+    │
+    ├── domain/                 ← منطق الأعمال (بدون كود واجهة)
+    │   ├── dhikr.py            ← DhikrSession — تتبع العداد والتقدم
+    │   ├── favorites.py        ← FavoritesRepository — حفظ المفضلة (JSON)
+    │   ├── tasbih_stats.py     ← TasbihStatsRepository — إحصائيات المسبحة اليومية
+    │   ├── _storage.py         ← مخزن JSON بسيط (بديل Flet-native لـ Kivy JsonStore)
+    │   └── prayer.py           ← PrayerSchedule — حساب أوقات الصلاة عبر adhanpy
+    │
+    └── presentation/
+        ├── controls/
+        │   ├── cards.py         ← PrayerCard, WirdCard, HikmaCard
+        │   └── nav.py           ← build_nav_bar, build_top_bar, go()
+        └── views/
+            ├── splash.py        ← شاشة البداية
+            ├── home.py          ← الرئيسية (صلاة + ورد + حكمة + وصول سريع + قائمة جانبية)
+            └── tasbih.py        ← المسبحة الرقمية
 ```
 
 الشاشات المتبقية (قائمة الأذكار، الأوراد، الأدعية، الأحزاب، المفضلة، أوقات

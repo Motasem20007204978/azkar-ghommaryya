@@ -1,8 +1,9 @@
 """App-wide palette and font constants."""
 import os
 
-_HERE = os.path.dirname(os.path.abspath(__file__))       # core/
-_ROOT = os.path.dirname(_HERE)                             # project root
+_HERE = os.path.dirname(os.path.abspath(__file__))       # src/core/
+_SRC = os.path.dirname(_HERE)                              # src/
+_ROOT = os.path.dirname(_SRC)                              # project root
 
 ASSETS_DIR = os.path.join(_ROOT, "assets")
 FONTS_DIR = os.path.join(ASSETS_DIR, "fonts")
