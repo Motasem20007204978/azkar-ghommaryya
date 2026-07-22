@@ -11,10 +11,10 @@ import asyncio
 
 import flet as ft
 
-from flet_app.core.theme import (
+from core.theme import (
     COLOR_CREAM, COLOR_GOLD, COLOR_TAN_BORDER, MUTED_BROWN, DEEP_GREEN, AR_FONT,
 )
-from flet_app.presentation.controls.nav import build_nav_bar, go
+from presentation.controls.nav import build_nav_bar, go
 
 _DHIKR = [
     "سُبْحَانَ اللَّهِ",

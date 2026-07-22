@@ -2,7 +2,7 @@
 from __future__ import annotations
 import flet as ft
 
-from flet_app.core.theme import NAV_BG, GOLD, TEXT_LT, AR_FONT
+from core.theme import NAV_BG, GOLD, TEXT_LT, AR_FONT
 
 # Reading order (RTL): rightmost tab first. The page is set rtl=True in
 # main.py, so a Row built in this natural order mirrors automatically —

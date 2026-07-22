@@ -1,13 +1,9 @@
-"""FavoritesRepository — persists saved dhikr/dua items via a JSON file.
-
-Same public API as app/domain/favorites.py (the Kivy version), ported off
-kivy.storage.JsonStore since there's no Kivy app to supply user_data_dir here.
-"""
+"""FavoritesRepository — persists saved dhikr/dua items via a JSON file."""
 from __future__ import annotations
 import hashlib
 import os
 
-from flet_app.domain._storage import JsonStore, data_dir
+from domain._storage import JsonStore, data_dir
 
 
 class FavoritesRepository:

@@ -12,7 +12,7 @@ def data_dir() -> str:
 
     Flet sets FLET_APP_STORAGE_DATA when the app is packaged for desktop/
     mobile; fall back to a dotfolder under the user's home directory for
-    plain `python -m flet_app.main` runs during development.
+    plain `python main.py` runs during development.
     """
     d = os.environ.get("FLET_APP_STORAGE_DATA") or os.path.join(
         os.path.expanduser("~"), ".azkar_app"

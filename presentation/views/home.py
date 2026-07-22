@@ -4,9 +4,9 @@ from datetime import datetime
 
 import flet as ft
 
-from flet_app.core.theme import GOLD, TEXT_LT, AR_FONT, NAV_BG, image_asset
-from flet_app.presentation.controls.nav import build_nav_bar, go
-from flet_app.presentation.controls.cards import PrayerCard, WirdCard, HikmaCard
+from core.theme import GOLD, TEXT_LT, AR_FONT, NAV_BG, image_asset
+from presentation.controls.nav import build_nav_bar, go
+from presentation.controls.cards import PrayerCard, WirdCard, HikmaCard
 
 from data.content import HIKAM
 

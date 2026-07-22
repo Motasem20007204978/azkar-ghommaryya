@@ -9,7 +9,7 @@ code reads the same way).
 from __future__ import annotations
 import flet as ft
 
-from flet_app.core.theme import GOLD, TEXT_LT, TEXT_DIM, AMBER_BG, AR_FONT
+from core.theme import GOLD, TEXT_LT, TEXT_DIM, AMBER_BG, AR_FONT
 
 _GOLD_40 = ft.Colors.with_opacity(0.40, GOLD)
 _GREEN_BG = "#123817"

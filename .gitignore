@@ -12,6 +12,6 @@ wheels/
 # Runtime config (theme, user prefs)
 config.json
 
-# Buildozer & Android Build Outputs
+# Stale local build cache (from the removed Buildozer/Kivy packaging)
 .buildozer/
 bin/

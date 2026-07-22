@@ -1,13 +1,13 @@
 """TasbihStatsRepository — persists daily tap totals via a JSON file.
 
-Same public API as app/domain/tasbih_stats.py (the Kivy version), ported
-off kivy.storage.JsonStore. See flet_app/domain/favorites.py for why.
+See domain/favorites.py for why this uses domain/_storage.py's JsonStore
+instead of kivy.storage.JsonStore.
 """
 from __future__ import annotations
 import os
 from datetime import date
 
-from flet_app.domain._storage import JsonStore, data_dir
+from domain._storage import JsonStore, data_dir
 
 
 class TasbihStatsRepository:

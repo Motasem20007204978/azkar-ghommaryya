@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 import flet as ft
 
-from flet_app.core.theme import GOLD, image_asset
+from core.theme import GOLD, image_asset
 
 _GREEN = "#123817"
 _CREAM = "#F0E0BD"

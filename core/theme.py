@@ -1,14 +1,8 @@
-"""App-wide palette and font constants for the Flet port.
-
-Mirrors app/core/constants.py's colors (same source values, converted to
-hex + a separate opacity, since Flet colors are "#RRGGBBAA" strings or
-ft.Colors.with_opacity(alpha, hex)).
-"""
+"""App-wide palette and font constants."""
 import os
 
-_HERE = os.path.dirname(os.path.abspath(__file__))       # flet_app/core/
-_FLET_APP = os.path.dirname(_HERE)                         # flet_app/
-_ROOT = os.path.dirname(_FLET_APP)                         # project root
+_HERE = os.path.dirname(os.path.abspath(__file__))       # core/
+_ROOT = os.path.dirname(_HERE)                             # project root
 
 ASSETS_DIR = os.path.join(_ROOT, "assets")
 FONTS_DIR = os.path.join(ASSETS_DIR, "fonts")
