@@ -1,0 +1,58 @@
+"""SplashScreen — shown for 3s while the app is "loading" (Flet loads
+instantly, but we keep the same pacing/branding as the Kivy splash)."""
+from __future__ import annotations
+import asyncio
+import flet as ft
+
+from flet_app.core.theme import GOLD, image_asset
+
+_GREEN = "#123817"
+_CREAM = "#F0E0BD"
+_GOLD_SOFT = ft.Colors.with_opacity(0.20, GOLD)
+_GOLD_DIM = ft.Colors.with_opacity(0.55, GOLD)
+
+
+def build(page: ft.Page) -> ft.View:
+    async def _go_home():
+        await asyncio.sleep(3)
+        await page.push_route("/home")
+
+    page.run_task(_go_home)
+
+    glow = ft.Stack(
+        [
+            ft.Container(
+                width=310, height=310, border_radius=155,
+                bgcolor=ft.Colors.with_opacity(0.08, GOLD),
+                alignment=ft.Alignment.CENTER,
+            ),
+            ft.Container(
+                width=236, height=236, border_radius=118,
+                bgcolor=_GOLD_SOFT,
+                border=ft.Border.all(0.6, _GOLD_SOFT),
+                alignment=ft.Alignment.CENTER,
+            ),
+        ],
+        alignment=ft.Alignment.CENTER,
+    )
+
+    content = ft.Stack(
+        [
+            ft.Container(expand=True, bgcolor=_GREEN),
+            ft.Container(content=glow, expand=True, alignment=ft.Alignment.CENTER),
+            ft.Container(
+                content=ft.Image(src=image_asset("splash.png"), fit=ft.BoxFit.CONTAIN,
+                                  width=245, height=140),
+                expand=True, alignment=ft.Alignment.CENTER,
+            ),
+            ft.Container(
+                content=ft.Text("أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
+                                 size=18, color=_CREAM, text_align=ft.TextAlign.CENTER),
+                alignment=ft.Alignment.BOTTOM_CENTER, padding=ft.Padding(0, 0, 0, 40),
+                expand=True,
+            ),
+        ],
+        expand=True,
+    )
+
+    return ft.View(route="/splash", controls=[content], padding=0, bgcolor=_GREEN)
