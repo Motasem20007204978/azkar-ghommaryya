@@ -1,10 +1,25 @@
 """PrayerSchedule — next-prayer lookup and day-of-week utilities."""
 from __future__ import annotations
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date as date_cls, datetime
+from zoneinfo import ZoneInfo
+
+from adhanpy.PrayerTimes import PrayerTimes
+from adhanpy.calculation.CalculationMethod import CalculationMethod
+from adhanpy.calculation.CalculationParameters import CalculationParameters
+from adhanpy.calculation.Madhab import Madhab
+from adhanpy.calculation.PrayerAdjustments import PrayerAdjustments
 
 from data.content import DAY_NAMES
 from data.wird import DAY_WIRD_MAP
+
+# Gaza City, Palestine.
+_GAZA_COORDINATES = (31.5017, 34.4668)
+_GAZA_TZ = ZoneInfo("Asia/Gaza")
+
+# EGYPTIAN + these fixed-minute offsets track the Gaza Ministry of
+# Awqaf calendar (gazahelal) to within ~1 minute across a full month.
+_GAZA_ADJUSTMENTS = PrayerAdjustments(fajr=1, sunrise=1, dhuhr=-2, asr=0, maghrib=3, isha=0)
 
 
 @dataclass(frozen=True)
@@ -13,23 +28,47 @@ class Prayer:
     time: str  # "HH:MM" 24-hour
 
 
-class PrayerSchedule:
-    """Static placeholder times; swap PRAYERS for adhan-calculated times later."""
-
-    PRAYERS = [
-        Prayer("الفجر",  "04:25"),
-        Prayer("الشروق", "05:52"),
-        Prayer("الظهر",  "12:10"),
-        Prayer("العصر",  "15:35"),
-        Prayer("المغرب", "18:48"),
-        Prayer("العشاء", "20:18"),
+def _calculate_prayers(for_date: date_cls) -> list[Prayer]:
+    """Prayer times for Gaza City on `for_date`, via the adhan library."""
+    params = CalculationParameters(method=CalculationMethod.EGYPTIAN)
+    params.madhab = Madhab.SHAFI
+    params.adjustments = _GAZA_ADJUSTMENTS
+    times = PrayerTimes(
+        _GAZA_COORDINATES,
+        datetime(for_date.year, for_date.month, for_date.day),
+        calculation_parameters=params,
+        time_zone=_GAZA_TZ,
+    )
+    return [
+        Prayer("الفجر", times.fajr.astimezone(_GAZA_TZ).strftime("%H:%M")),
+        Prayer("الشروق", times.sunrise.astimezone(_GAZA_TZ).strftime("%H:%M")),
+        Prayer("الظهر", times.dhuhr.astimezone(_GAZA_TZ).strftime("%H:%M")),
+        Prayer("العصر", times.asr.astimezone(_GAZA_TZ).strftime("%H:%M")),
+        Prayer("المغرب", times.maghrib.astimezone(_GAZA_TZ).strftime("%H:%M")),
+        Prayer("العشاء", times.isha.astimezone(_GAZA_TZ).strftime("%H:%M")),
     ]
+
+
+class PrayerSchedule:
+    """Gaza City, Palestine prayer times, calculated daily via the adhan library."""
+
+    def __init__(self):
+        self._cached_date: date_cls | None = None
+        self._cached_prayers: list[Prayer] = []
+
+    @property
+    def PRAYERS(self) -> list[Prayer]:
+        today = datetime.now(_GAZA_TZ).date()
+        if today != self._cached_date:
+            self._cached_prayers = _calculate_prayers(today)
+            self._cached_date = today
+        return self._cached_prayers
 
     # ── Queries ─────────────────────────────────────────────────────
 
     def next_prayer(self) -> tuple[Prayer, int]:
         """Return (next_prayer, minutes_remaining)."""
-        now = datetime.now()
+        now = datetime.now(_GAZA_TZ)
         now_min = now.hour * 60 + now.minute
         for p in self.PRAYERS:
             h, m = map(int, p.time.split(":"))
@@ -66,12 +105,12 @@ class PrayerSchedule:
     @staticmethod
     def today_label() -> str:
         """e.g. 'الثلاثاء'"""
-        day_idx = (datetime.now().weekday() + 1) % 7  # Mon=0→Sun=0
+        day_idx = (datetime.now(_GAZA_TZ).weekday() + 1) % 7  # Mon=0→Sun=0
         return DAY_NAMES[day_idx]
 
     @staticmethod
     def greeting() -> str:
-        h = datetime.now().hour
+        h = datetime.now(_GAZA_TZ).hour
         if h < 5:   return "ليلة مباركة"
         if h < 12:  return "صباح النور"
         if h < 17:  return "نهار مبارك"
@@ -80,5 +119,5 @@ class PrayerSchedule:
 
     @staticmethod
     def day_wird() -> str:
-        day_idx = (datetime.now().weekday() + 1) % 7
+        day_idx = (datetime.now(_GAZA_TZ).weekday() + 1) % 7
         return DAY_WIRD_MAP.get(day_idx, "الوظيفة الشاذلية")
