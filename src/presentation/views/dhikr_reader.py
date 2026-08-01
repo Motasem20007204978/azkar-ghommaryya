@@ -1,0 +1,154 @@
+"""Generic dhikr/wird reader — tap-to-count screen for any DhikrSession.
+
+Consumed via `app.pending_reader = (session, title, back_route)`, set by the
+caller right before navigating to "/reader" — used by Home's wird play
+button and by Favorites (see home.py / favorites.py). A single-item session
+with a very large count (>= FREE_COUNT) is treated as an open/free tally,
+same idea as the tasbih screen's "حر" pill, since favorited items don't
+carry an original repeat count.
+"""
+from __future__ import annotations
+import asyncio
+
+import flet as ft
+
+from core import theme
+from core.theme import AR_FONT
+from domain.dhikr import DhikrSession
+from presentation.controls.nav import build_top_bar, go
+
+FREE_COUNT = 999_999
+
+
+def build(page: ft.Page, app) -> ft.View:
+    t = theme.active()
+
+    pending = getattr(app, "pending_reader", None)
+    if pending is not None:
+        session, title, back_route = pending
+    else:
+        session, title, back_route = DhikrSession([{"text": "لا يوجد محتوى لعرضه", "count": 1}]), "القارئ", "/home"
+
+    header = build_top_bar(page, title, back_route=back_route)
+
+    _lbl_progress = ft.Text("", size=13, color=t.text_muted_on_page, font_family=AR_FONT,
+                             text_align=ft.TextAlign.CENTER)
+    _lbl_text = ft.Text("", size=20, weight=ft.FontWeight.BOLD, color=t.text_on_page,
+                         font_family=AR_FONT, text_align=ft.TextAlign.CENTER)
+
+    text_card = ft.Container(
+        content=ft.Column([_lbl_progress, _lbl_text], spacing=8,
+                           horizontal_alignment=ft.CrossAxisAlignment.CENTER),
+        padding=ft.Padding(18, 16, 18, 16), border_radius=16,
+        bgcolor=t.panel_card, border=ft.Border.all(1, t.border_on_page),
+    )
+
+    _ring = ft.ProgressRing(value=0.0, width=200, height=200, stroke_width=10,
+                             color=t.accent_on_page, bgcolor=t.border_on_page)
+    _lbl_count = ft.Text("٠", size=38, weight=ft.FontWeight.BOLD, color=t.text_primary,
+                          font_family=AR_FONT, text_align=ft.TextAlign.CENTER)
+    _lbl_of_target = ft.Text("", size=13, color=t.text_secondary, font_family=AR_FONT,
+                              text_align=ft.TextAlign.CENTER)
+    _center = ft.Container(
+        width=144, height=144, border_radius=72, bgcolor=t.surface,
+        alignment=ft.Alignment.CENTER,
+        animate_scale=ft.Animation(150, ft.AnimationCurve.EASE_OUT), scale=1.0,
+        content=ft.Column([_lbl_count, _lbl_of_target], spacing=2,
+                           alignment=ft.MainAxisAlignment.CENTER,
+                           horizontal_alignment=ft.CrossAxisAlignment.CENTER),
+    )
+    ring_stack = ft.Stack([_ring, ft.Container(content=_center, alignment=ft.Alignment.CENTER,
+                                                width=200, height=200)],
+                          alignment=ft.Alignment.CENTER)
+
+    def _complete_dialog():
+        return ft.AlertDialog(
+            modal=True,
+            bgcolor=t.page_bg,
+            shape=ft.RoundedRectangleBorder(radius=18),
+            icon=ft.Icon(ft.Icons.CHECK_CIRCLE_ROUNDED, color=t.accent_on_page, size=32),
+            content=ft.Text("تم الانتهاء من هذا الورد، تقبّل الله منكم", size=16,
+                             weight=ft.FontWeight.BOLD, color=t.text_on_page, font_family=AR_FONT,
+                             text_align=ft.TextAlign.CENTER),
+            actions=[ft.TextButton("رجوع", on_click=lambda _: (page.pop_dialog(), go(page, back_route)))],
+            actions_alignment=ft.MainAxisAlignment.CENTER,
+        )
+
+    def _refresh():
+        item = session.current
+        free = item["count"] >= FREE_COUNT
+        _lbl_progress.value = f"{session.idx + 1} / {session.total_items}"
+        _lbl_text.value = item["text"]
+        fraction = 0.0 if free or item["count"] == 0 else item["done"] / item["count"]
+        _ring.value = fraction
+        _lbl_count.value = str(item["done"])
+        _lbl_of_target.value = "" if free else f"من {item['count']}"
+        prev_btn.disabled = session.idx == 0
+        next_btn.disabled = session.idx == session.total_items - 1
+
+    async def _tap(_=None):
+        item = session.current
+        if item["done"] >= item["count"]:
+            return
+        session.tap()
+        _refresh()
+        page.update()
+
+        if item["done"] >= item["count"]:
+            _center.scale = 1.08
+            _center.update()
+            await asyncio.sleep(0.10)
+            _center.scale = 1.0
+            _center.update()
+            await asyncio.sleep(0.15)
+            if session.next():
+                _refresh()
+                page.update()
+            else:
+                page.show_dialog(_complete_dialog())
+
+    def _go_prev(_=None):
+        if session.prev():
+            _refresh()
+            page.update()
+
+    def _go_next(_=None):
+        if session.next():
+            _refresh()
+            page.update()
+        else:
+            page.show_dialog(_complete_dialog())
+
+    prev_btn = ft.IconButton(icon=ft.Icons.CHEVRON_RIGHT_ROUNDED, icon_color=t.text_on_page,
+                              on_click=_go_prev)
+    next_btn = ft.IconButton(icon=ft.Icons.CHEVRON_LEFT_ROUNDED, icon_color=t.text_on_page,
+                              on_click=_go_next)
+
+    nav_row = ft.Row([next_btn, ft.Container(expand=True), prev_btn],
+                      alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
+
+    ring_area = ft.Container(content=ring_stack, on_click=_tap, alignment=ft.Alignment.CENTER)
+
+    _refresh()
+
+    body = ft.Column(
+        [
+            text_card,
+            ft.Container(content=ring_area, alignment=ft.Alignment.CENTER, expand=True),
+            nav_row,
+            ft.Text("اضغط داخل الدائرة للعدّ", size=13, color=t.text_muted_on_page, font_family=AR_FONT,
+                    text_align=ft.TextAlign.CENTER),
+        ],
+        spacing=16, expand=True, scroll=ft.ScrollMode.AUTO,
+    )
+
+    return ft.View(
+        route="/reader",
+        controls=[
+            header,
+            ft.Container(content=body, padding=ft.Padding(16, 16, 16, 16), expand=True),
+        ],
+        padding=0,
+        bgcolor=t.page_bg,
+        vertical_alignment=ft.MainAxisAlignment.START,
+    )
