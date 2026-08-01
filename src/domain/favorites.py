@@ -39,3 +39,8 @@ class FavoritesRepository:
     def all(self) -> list[dict]:
         s = self._s()
         return [dict(s.get(k), key=k) for k in s.keys()]
+
+    def clear_all(self):
+        s = self._s()
+        for k in list(s.keys()):
+            s.delete(k)
