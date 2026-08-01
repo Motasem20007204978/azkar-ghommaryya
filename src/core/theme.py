@@ -1,5 +1,16 @@
-"""App-wide palette and font constants."""
+"""App-wide theme system: font/asset paths + a small set of switchable
+palettes ("Theme"s).
+
+Every screen reads colors via `theme.active()` (or the `theme.<FIELD>`
+module-level accessors below) **at build time** rather than importing
+plain string constants — Flet views are rebuilt from scratch on every
+route change (see main.py's route_change), and `app.rebuild()` forces one
+even when the route doesn't change, so switching the active theme takes
+effect immediately without restarting the app.
+"""
+from __future__ import annotations
 import os
+from dataclasses import dataclass
 
 _HERE = os.path.dirname(os.path.abspath(__file__))       # src/core/
 _SRC = os.path.dirname(_HERE)                              # src/
@@ -27,21 +38,78 @@ def image_asset(name: str) -> str:
     return f"images/{name}"
 
 
-# ── Color palette — parchment page · dark green containers · gold + beige ──
-NAV_BG = "#123817"      # forest green — nav / top bar
-CARD_BG = "#123817"     # forest green — all cards (use with CARD_BG_OPACITY)
-CARD_BG_OPACITY = 0.90
-SAGE_CARD = "#123817"
-SAGE_CARD_OPACITY = 0.88
-AMBER_BG = "#703B0A"    # deep amber — wird card
-GOLD = "#C78F1F"        # warm gold accent
-TEXT_LT = "#F0E0BD"     # warm beige — main content on dark green
-TEXT_DIM = "#B29E80"    # muted beige — secondary on dark green
-DEEP_GREEN = "#123817"
-WHITE = "#FFFFFF"
+# ── Theme model ──────────────────────────────────────────────────────────
+#
+# Two "surface families":
+#   • `page_bg` / `panel_card` — the light-ish parchment page and the small
+#     white-ish cards/pills/dialogs that sit on top of it (tasbih screen,
+#     alert dialogs, quick-access chips). Text on these uses `text_on_page`
+#     / `text_muted_on_page`.
+#   • `surface` — the colourful brand surface used for the nav/header bar
+#     and the dark content cards on Home/Favorites/Settings. Text on it
+#     uses `text_primary` / `text_secondary`.
+#   `amber` is the wird-card background; `accent` / `accent_on_page` are the
+#   gold accent tuned separately for each surface family (a single gold
+#   rarely has enough contrast on both a dark card and a cream page).
 
-# Tasbih screen palette
-COLOR_CREAM = "#F7F1E6"
-COLOR_GOLD = "#A9701F"
-COLOR_TAN_BORDER = "#E6DCC0"
-MUTED_BROWN = "#8C7357"
+@dataclass(frozen=True)
+class Theme:
+    id: str
+    label: str
+    page_bg: str
+    panel_card: str
+    border_on_page: str
+    text_on_page: str
+    text_muted_on_page: str
+    accent_on_page: str
+    surface: str
+    surface_opacity: float
+    text_primary: str
+    text_secondary: str
+    accent: str
+    amber: str
+
+
+THEMES: dict[str, Theme] = {
+    "classic": Theme(
+        id="classic", label="كلاسيكي",
+        page_bg="#F7F1E6", panel_card="#FFFFFF", border_on_page="#E6DCC0",
+        text_on_page="#123817", text_muted_on_page="#8C7357", accent_on_page="#A9701F",
+        surface="#123817", surface_opacity=0.90,
+        text_primary="#F0E0BD", text_secondary="#B29E80",
+        accent="#C78F1F", amber="#703B0A",
+    ),
+    "dark": Theme(
+        id="dark", label="داكن",
+        page_bg="#15140F", panel_card="#221F17", border_on_page="#3A3527",
+        text_on_page="#EDE4CF", text_muted_on_page="#A89A7B", accent_on_page="#D9A93C",
+        surface="#1E1E1E", surface_opacity=0.94,
+        text_primary="#F0E6D2", text_secondary="#9C8F72",
+        accent="#D9A93C", amber="#5A3309",
+    ),
+    "light": Theme(
+        id="light", label="فاتح",
+        page_bg="#FBF8F1", panel_card="#FFFFFF", border_on_page="#E2D9C4",
+        text_on_page="#2E4A32", text_muted_on_page="#6E7E68", accent_on_page="#9C6A1A",
+        surface="#3E6B45", surface_opacity=0.92,
+        text_primary="#FBF8F1", text_secondary="#D6E2D2",
+        accent="#E4B24A", amber="#8C4E12",
+    ),
+}
+
+DEFAULT_THEME_ID = "classic"
+
+_active_id = DEFAULT_THEME_ID
+
+
+def active() -> Theme:
+    return THEMES[_active_id]
+
+
+def set_active_id(theme_id: str) -> None:
+    global _active_id
+    _active_id = theme_id if theme_id in THEMES else DEFAULT_THEME_ID
+
+
+def get_active_id() -> str:
+    return _active_id

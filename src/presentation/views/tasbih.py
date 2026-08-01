@@ -11,9 +11,8 @@ import asyncio
 
 import flet as ft
 
-from core.theme import (
-    COLOR_CREAM, COLOR_GOLD, COLOR_TAN_BORDER, MUTED_BROWN, DEEP_GREEN, AR_FONT,
-)
+from core import theme
+from core.theme import AR_FONT
 from presentation.controls.nav import build_nav_bar, go
 
 _DHIKR = [
@@ -28,6 +27,7 @@ _TARGETS = [(33, "٣٣"), (66, "٦٦"), (99, "٩٩"), (0, "حر")]
 
 
 def build(page: ft.Page, app) -> ft.View:
+    t = theme.active()
     stats = app.tasbih_stats
 
     state = {
@@ -44,22 +44,22 @@ def build(page: ft.Page, app) -> ft.View:
     header = ft.Container(
         content=ft.Row(
             [
-                ft.IconButton(icon=ft.Icons.ARROW_FORWARD, icon_color=COLOR_GOLD,
+                ft.IconButton(icon=ft.Icons.ARROW_FORWARD, icon_color=t.accent,
                               on_click=lambda _: go(page, "/home")),
                 ft.Text("المسبحة", size=20, weight=ft.FontWeight.BOLD,
-                        color=COLOR_GOLD, font_family=AR_FONT,
+                        color=t.accent, font_family=AR_FONT,
                         text_align=ft.TextAlign.CENTER),
-                ft.IconButton(icon=ft.Icons.REFRESH, icon_color=COLOR_GOLD,
+                ft.IconButton(icon=ft.Icons.REFRESH, icon_color=t.accent,
                               on_click=_confirm_reset),
             ],
             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
         ),
-        height=56, bgcolor=DEEP_GREEN, padding=ft.Padding(8, 6, 8, 6),
+        height=56, bgcolor=t.surface, padding=ft.Padding(8, 6, 8, 6),
     )
 
     # ── Dhikr card ────────────────────────────────────────────────────
     _lbl_dhikr = ft.Text(_DHIKR[0], size=19, weight=ft.FontWeight.BOLD,
-                          color=DEEP_GREEN, font_family=AR_FONT,
+                          color=t.text_on_page, font_family=AR_FONT,
                           text_align=ft.TextAlign.RIGHT)
 
     def _open_dhikr_modal(_=None):
@@ -74,8 +74,8 @@ def build(page: ft.Page, app) -> ft.View:
                     [
                         ft.Row(
                             [
-                                ft.Icon(ft.Icons.AUTO_AWESOME, color=COLOR_GOLD, size=12),
-                                ft.Text("الذكر الحالي", size=11, color=MUTED_BROWN,
+                                ft.Icon(ft.Icons.AUTO_AWESOME, color=t.accent_on_page, size=12),
+                                ft.Text("الذكر الحالي", size=11, color=t.text_muted_on_page,
                                         font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
                             ],
                             spacing=4, alignment=ft.MainAxisAlignment.CENTER,
@@ -86,14 +86,14 @@ def build(page: ft.Page, app) -> ft.View:
                     horizontal_alignment=ft.CrossAxisAlignment.CENTER,
                 ),
                 ft.Container(
-                    content=ft.Icon(ft.Icons.KEYBOARD_ARROW_DOWN, color=MUTED_BROWN, size=22),
+                    content=ft.Icon(ft.Icons.KEYBOARD_ARROW_DOWN, color=t.text_muted_on_page, size=22),
                     alignment=ft.Alignment.CENTER_RIGHT,
                     expand=True,
                 ),
             ],
         ),
         height=78, padding=ft.Padding(16, 10, 16, 10), border_radius=16,
-        bgcolor=ft.Colors.WHITE, border=ft.Border.all(1, COLOR_TAN_BORDER),
+        bgcolor=t.panel_card, border=ft.Border.all(1, t.border_on_page),
         ink=True, on_click=_open_dhikr_modal,
     )
 
@@ -101,9 +101,9 @@ def build(page: ft.Page, app) -> ft.View:
     _pills: dict[int, ft.Container] = {}
 
     def _pill_style(container: ft.Container, active: bool):
-        container.bgcolor = DEEP_GREEN if active else ft.Colors.WHITE
-        container.border = None if active else ft.Border.all(1, COLOR_TAN_BORDER)
-        container.content.color = COLOR_CREAM if active else MUTED_BROWN
+        container.bgcolor = t.surface if active else t.panel_card
+        container.border = None if active else ft.Border.all(1, t.border_on_page)
+        container.content.color = t.text_primary if active else t.text_muted_on_page
 
     def _make_pill(value: int, label: str) -> ft.Container:
         c = ft.Container(
@@ -120,16 +120,16 @@ def build(page: ft.Page, app) -> ft.View:
 
     # ── Ring + counter (responsive: sized from the current page width) ──
     _ring = ft.ProgressRing(value=0.0, width=230, height=230, stroke_width=10,
-                             color=COLOR_GOLD, bgcolor=COLOR_TAN_BORDER)
-    _lbl_cycle = ft.Text("", size=13, color=COLOR_TAN_BORDER, font_family=AR_FONT,
+                             color=t.accent_on_page, bgcolor=t.border_on_page)
+    _lbl_cycle = ft.Text("", size=13, color=t.text_secondary, font_family=AR_FONT,
                           text_align=ft.TextAlign.CENTER)
-    _lbl_count = ft.Text("٠", size=40, weight=ft.FontWeight.BOLD, color=COLOR_CREAM,
+    _lbl_count = ft.Text("٠", size=40, weight=ft.FontWeight.BOLD, color=t.text_primary,
                           font_family=AR_FONT, text_align=ft.TextAlign.CENTER)
-    _lbl_of_target = ft.Text("", size=13, color=COLOR_TAN_BORDER, font_family=AR_FONT,
+    _lbl_of_target = ft.Text("", size=13, color=t.text_secondary, font_family=AR_FONT,
                               text_align=ft.TextAlign.CENTER)
 
     _center = ft.Container(
-        width=166, height=166, border_radius=83, bgcolor=DEEP_GREEN,
+        width=166, height=166, border_radius=83, bgcolor=t.surface,
         alignment=ft.Alignment.CENTER,
         animate_scale=ft.Animation(150, ft.AnimationCurve.EASE_OUT),
         scale=1.0,
@@ -233,16 +233,16 @@ def build(page: ft.Page, app) -> ft.View:
     # ── Primary tap button ────────────────────────────────────────────
     primary_btn = ft.Container(
         content=ft.Text("اضغط للعدّ", size=19, weight=ft.FontWeight.BOLD,
-                         color=COLOR_CREAM, font_family=AR_FONT,
+                         color=t.page_bg, font_family=AR_FONT,
                          text_align=ft.TextAlign.CENTER),
-        height=56, border_radius=16, bgcolor=COLOR_GOLD, alignment=ft.Alignment.CENTER,
+        height=56, border_radius=16, bgcolor=t.accent_on_page, alignment=ft.Alignment.CENTER,
         ink=True, on_click=_tap,
     )
 
     # ── Bottom stats ──────────────────────────────────────────────────
-    _lbl_best = ft.Text(f"أفضل يوم: {stats.best_day_total}", size=12, color=MUTED_BROWN,
+    _lbl_best = ft.Text(f"أفضل يوم: {stats.best_day_total}", size=12, color=t.text_muted_on_page,
                          font_family=AR_FONT, text_align=ft.TextAlign.LEFT)
-    _lbl_today = ft.Text(f"إجمالي اليوم: {stats.today_total}", size=12, color=MUTED_BROWN,
+    _lbl_today = ft.Text(f"إجمالي اليوم: {stats.today_total}", size=12, color=t.text_muted_on_page,
                           font_family=AR_FONT, text_align=ft.TextAlign.RIGHT)
     stats_row = ft.Row([_lbl_best, _lbl_today], alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
 
@@ -259,11 +259,11 @@ def build(page: ft.Page, app) -> ft.View:
 
     _reset_dialog = ft.AlertDialog(
         modal=True,
-        bgcolor=COLOR_CREAM,
+        bgcolor=t.page_bg,
         shape=ft.RoundedRectangleBorder(radius=18),
-        icon=ft.Icon(ft.Icons.REFRESH_ROUNDED, color=COLOR_GOLD, size=30),
+        icon=ft.Icon(ft.Icons.REFRESH_ROUNDED, color=t.accent_on_page, size=30),
         content=ft.Text("إعادة تعيين العدّ الحالي إلى صفر؟", size=16, weight=ft.FontWeight.BOLD,
-                         color=DEEP_GREEN, font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
+                         color=t.text_on_page, font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
         actions=[
             ft.TextButton("إلغاء", on_click=lambda _: page.pop_dialog()),
             ft.TextButton("إعادة تعيين", on_click=lambda _: _do_reset()),
@@ -293,28 +293,28 @@ def build(page: ft.Page, app) -> ft.View:
                     [
                         ft.Icon(
                             ft.Icons.CHECK_CIRCLE_ROUNDED if selected else ft.Icons.CIRCLE_OUTLINED,
-                            color=COLOR_GOLD if selected else COLOR_TAN_BORDER, size=20,
+                            color=t.accent_on_page if selected else t.border_on_page, size=20,
                         ),
                         ft.Text(phrase, size=17,
                                 weight=ft.FontWeight.BOLD if selected else ft.FontWeight.NORMAL,
-                                color=DEEP_GREEN, font_family=AR_FONT,
+                                color=t.text_on_page, font_family=AR_FONT,
                                 text_align=ft.TextAlign.RIGHT, expand=True),
                     ],
                     spacing=10,
                 ),
                 padding=ft.Padding(14, 13, 14, 13), border_radius=12,
-                bgcolor=ft.Colors.with_opacity(0.14, COLOR_GOLD) if selected else ft.Colors.WHITE,
+                bgcolor=ft.Colors.with_opacity(0.14, t.accent_on_page) if selected else t.panel_card,
                 border=ft.Border.all(1.4 if selected else 1,
-                                      COLOR_GOLD if selected else COLOR_TAN_BORDER),
+                                      t.accent_on_page if selected else t.border_on_page),
                 ink=True, on_click=_pick(i),
             )
 
         return ft.AlertDialog(
             modal=False,
-            bgcolor=COLOR_CREAM,
+            bgcolor=t.page_bg,
             shape=ft.RoundedRectangleBorder(radius=20),
             title=ft.Text("اختر الذِّكر", size=18, weight=ft.FontWeight.BOLD,
-                          color=DEEP_GREEN, font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
+                          color=t.text_on_page, font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
             title_padding=ft.Padding(24, 22, 24, 6),
             content_padding=ft.Padding(18, 6, 18, 10),
             content=ft.Column(
@@ -344,6 +344,6 @@ def build(page: ft.Page, app) -> ft.View:
             build_nav_bar(page, active="/tasbih"),
         ],
         padding=0,
-        bgcolor=COLOR_CREAM,
+        bgcolor=t.page_bg,
         vertical_alignment=ft.MainAxisAlignment.START,
     )

@@ -4,12 +4,15 @@ from __future__ import annotations
 import asyncio
 import flet as ft
 
-from core.theme import GOLD, image_asset
+from core.theme import image_asset
 
+# The splash is fixed brand chrome shown for 3s before any screen (or the
+# user's theme choice) has loaded — intentionally not theme-driven.
 _GREEN = "#123817"
 _CREAM = "#F0E0BD"
-_GOLD_SOFT = ft.Colors.with_opacity(0.20, GOLD)
-_GOLD_DIM = ft.Colors.with_opacity(0.55, GOLD)
+_GOLD = "#C78F1F"
+_GOLD_SOFT = ft.Colors.with_opacity(0.20, _GOLD)
+_GOLD_DIM = ft.Colors.with_opacity(0.55, _GOLD)
 
 
 def build(page: ft.Page) -> ft.View:
@@ -23,7 +26,7 @@ def build(page: ft.Page) -> ft.View:
         [
             ft.Container(
                 width=310, height=310, border_radius=155,
-                bgcolor=ft.Colors.with_opacity(0.08, GOLD),
+                bgcolor=ft.Colors.with_opacity(0.08, _GOLD),
                 alignment=ft.Alignment.CENTER,
             ),
             ft.Container(
