@@ -56,27 +56,32 @@ def build_nav_bar(page: ft.Page, active: str = "/home") -> ft.Container:
 
 
 def build_top_bar(page: ft.Page, title: str, back_route: str | None = None,
-                   on_menu=None) -> ft.Container:
+                   on_menu=None, action: ft.Control | None = None) -> ft.Container:
     """Screen header: primary button (menu, or back when no menu) + centred
-    Arabic title + optional secondary back button. page.rtl mirrors the Row,
-    so the control listed first ends up physically on the right (the
-    leading/start edge in RTL) and the last on the left — the primary
-    button is listed first so it lands top-right, matching Home's header
-    and the natural "back = swipe/point right" RTL convention."""
+    Arabic title + a secondary slot (a caller-supplied trailing `action`
+    control, or — only alongside a menu button — a second back button).
+    page.rtl mirrors the Row, so the control listed first ends up
+    physically on the right (the leading/start edge in RTL) and the last
+    on the left — the primary button is listed first so it lands top-right,
+    matching Home's header and the natural "back = swipe/point right" RTL
+    convention."""
     t = theme.active()
     primary: ft.Control
     if on_menu:
         primary = ft.IconButton(icon=ft.Icons.MENU, icon_color=t.accent, on_click=lambda _: on_menu())
     elif back_route:
-        primary = ft.IconButton(icon=ft.Icons.ARROW_FORWARD, icon_color=t.accent,
+        primary = ft.IconButton(icon=ft.Icons.ARROW_BACK, icon_color=t.accent,
                                  on_click=lambda _: go(page, back_route))
     else:
         primary = ft.Container(width=44)
 
-    # Secondary back button: only shown alongside a menu button.
+    # Secondary slot: an explicit trailing action takes priority; failing
+    # that, a second back button (only shown alongside a menu button).
     secondary: ft.Control
-    if on_menu and back_route:
-        secondary = ft.IconButton(icon=ft.Icons.ARROW_FORWARD, icon_color=t.accent,
+    if action is not None:
+        secondary = action
+    elif on_menu and back_route:
+        secondary = ft.IconButton(icon=ft.Icons.ARROW_BACK, icon_color=t.accent,
                                    on_click=lambda _: go(page, back_route))
     else:
         secondary = ft.Container(width=44)

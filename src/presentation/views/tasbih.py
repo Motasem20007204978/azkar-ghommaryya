@@ -13,7 +13,7 @@ import flet as ft
 
 from core import theme
 from core.theme import AR_FONT
-from presentation.controls.nav import build_nav_bar, go
+from presentation.controls.nav import build_nav_bar, build_top_bar, go
 
 _DHIKR = [
     "سُبْحَانَ اللَّهِ",
@@ -41,20 +41,9 @@ def build(page: ft.Page, app) -> ft.View:
     def _confirm_reset(_=None):
         page.show_dialog(_reset_dialog)
 
-    header = ft.Container(
-        content=ft.Row(
-            [
-                ft.IconButton(icon=ft.Icons.ARROW_FORWARD, icon_color=t.accent,
-                              on_click=lambda _: go(page, "/home")),
-                ft.Text("المسبحة", size=20, weight=ft.FontWeight.BOLD,
-                        color=t.accent, font_family=AR_FONT,
-                        text_align=ft.TextAlign.CENTER),
-                ft.IconButton(icon=ft.Icons.REFRESH, icon_color=t.accent,
-                              on_click=_confirm_reset),
-            ],
-            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-        ),
-        height=56, bgcolor=t.surface, padding=ft.Padding(8, 6, 8, 6),
+    header = build_top_bar(
+        page, "المسبحة", back_route="/home",
+        action=ft.IconButton(icon=ft.Icons.REFRESH, icon_color=t.accent, on_click=_confirm_reset),
     )
 
     # ── Dhikr card ────────────────────────────────────────────────────
@@ -146,7 +135,7 @@ def build(page: ft.Page, app) -> ft.View:
     # primary button, stats row, their spacing/padding, and the bottom nav —
     # the ring must fit whatever vertical space is left over, or a tight
     # flex constraint on a short screen squishes it into an oval.
-    _CHROME_HEIGHT = 56 + 78 + 46 + 56 + 20 + 14 * 4 + 14 + 8 + 72
+    _CHROME_HEIGHT = 58 + 78 + 46 + 56 + 20 + 14 * 4 + 14 + 8 + 72
 
     def _apply_responsive_sizes():
         width = page.width or page.window.width or 380
