@@ -29,36 +29,36 @@ def build(page: ft.Page, app) -> ft.View:
             content=ft.Row(
                 [
                     ft.Container(
-                        content=ft.Icon(ft.Icons.MENU_BOOK_ROUNDED, color=t.accent, size=22),
-                        width=44, height=44, border_radius=22,
-                        bgcolor=ft.Colors.with_opacity(0.16, t.accent),
+                        content=ft.Icon(ft.Icons.BOOKMARK_ROUNDED, color=t.surface, size=20),
+                        width=40, height=40, border_radius=20,
+                        bgcolor=t.accent,
                         alignment=ft.Alignment.CENTER,
                     ),
                     ft.Column(
                         [
                             ft.Text(hizb["title"], size=17, weight=ft.FontWeight.BOLD,
                                      color=t.text_primary, font_family=AR_FONT,
-                                     text_align=ft.TextAlign.RIGHT),
+                                     text_align=ft.TextAlign.RIGHT, rtl=True),
                             ft.Text(_preview(hizb), size=13,
-                                    color=ft.Colors.with_opacity(0.65, t.text_primary),
+                                    color=ft.Colors.with_opacity(0.60, t.text_primary),
                                     font_family=AR_FONT, text_align=ft.TextAlign.RIGHT,
-                                    max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
+                                    max_lines=1, overflow=ft.TextOverflow.ELLIPSIS, rtl=True),
                         ],
-                        spacing=3, expand=True, horizontal_alignment=ft.CrossAxisAlignment.END,
+                        spacing=3, expand=True, horizontal_alignment=ft.CrossAxisAlignment.START,
+                        rtl=True,
                     ),
-                    ft.Icon(ft.Icons.CHEVRON_LEFT_ROUNDED, color=t.accent, size=20),
+                    ft.Icon(ft.Icons.CHEVRON_RIGHT_ROUNDED, color=t.accent, size=20),
                 ],
-                spacing=10, alignment=ft.MainAxisAlignment.START,
+                spacing=12, alignment=ft.MainAxisAlignment.START,
             ),
-            padding=ft.Padding(14, 14, 14, 14), border_radius=18,
-            bgcolor=ft.Colors.with_opacity(t.surface_opacity, t.surface),
-            border=ft.Border.all(1, ft.Colors.with_opacity(0.40, t.accent)),
+            padding=ft.Padding(16, 14, 16, 14), border_radius=28,
+            bgcolor=ft.Colors.with_opacity(0.10, ft.Colors.WHITE),
             ink=True, on_click=lambda e, h=hizb: _open(h, e),
         )
 
     body = ft.ListView(
         [_card(h) for h in AHZAB],
-        spacing=10, padding=ft.Padding(14, 12, 14, 24), expand=True,
+        spacing=12, padding=ft.Padding(14, 12, 14, 24), expand=True,
     )
 
     return ft.View(
@@ -68,6 +68,6 @@ def build(page: ft.Page, app) -> ft.View:
             body,
         ],
         padding=0,
-        bgcolor=t.page_bg,
+        bgcolor=t.surface,
         vertical_alignment=ft.MainAxisAlignment.START,
     )
