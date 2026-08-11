@@ -11,6 +11,7 @@ from presentation.controls.cards import PrayerCard, WirdCard, HikmaCard
 
 from data.content import HIKAM
 from data.quick_access import QUICK_ACCESS_BY_ID
+from data.awrad import AWRAD_TEXTS_BY_ID
 
 # Ported from app/presentation/widgets/drawer.py (_MENU_ITEMS).
 _DRAWER_ITEMS = [
@@ -237,6 +238,12 @@ def build(page: ft.Page, app) -> ft.View:
 
 
 def _open_wird(page: ft.Page, app):
-    """Load the daily wird session into the reader, then navigate."""
+    """Open the wird matching today's day_wird() label. الوظيفة الشاذلية days
+    open the full-text prose reader (data.awrad); everything else falls back
+    to the tap-counted daily wird session."""
+    if app.prayer_schedule.day_wird() == "الوظيفة الشاذلية":
+        app.pending_awrad = AWRAD_TEXTS_BY_ID["wird_wazifa_shadhiliyya"]
+        go(page, "/awrad_reader")
+        return
     app.pending_reader = (app.daily_wird_session, "الورد اليومي", "/home")
     go(page, "/reader")

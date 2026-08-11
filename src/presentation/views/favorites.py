@@ -13,7 +13,7 @@ from presentation.views.dhikr_reader import FREE_COUNT
 def build(page: ft.Page, app) -> ft.View:
     t = theme.active()
     favorites = app.favorites
-    list_view = ft.ListView(spacing=10, padding=ft.Padding(14, 12, 14, 88), expand=True)
+    list_view = ft.ListView(spacing=16, padding=ft.Padding(14, 12, 14, 88), expand=True)
 
     def _open_item(item: dict, _=None):
         session = DhikrSession([{"text": item["text"], "count": FREE_COUNT}])
@@ -38,19 +38,20 @@ def build(page: ft.Page, app) -> ft.View:
         return ft.Container(
             content=ft.Row(
                 [
-                    ft.IconButton(icon=ft.Icons.FAVORITE_ROUNDED, icon_color=t.accent,
-                                  on_click=lambda e, it=item: _confirm_remove(it, e)),
                     ft.Column(
                         [
                             ft.Text(item.get("label") or item.get("source") or "مفضلة",
                                     size=13, color=t.accent, weight=ft.FontWeight.BOLD,
-                                    font_family=AR_FONT, text_align=ft.TextAlign.RIGHT),
+                                    font_family=AR_FONT, text_align=ft.TextAlign.RIGHT, rtl=True),
                             ft.Text(item["text"], size=16, color=t.text_primary, font_family=AR_FONT,
                                     text_align=ft.TextAlign.RIGHT, max_lines=2,
-                                    overflow=ft.TextOverflow.ELLIPSIS),
+                                    overflow=ft.TextOverflow.ELLIPSIS, rtl=True),
                         ],
-                        spacing=4, expand=True, horizontal_alignment=ft.CrossAxisAlignment.END,
+                        spacing=4, expand=True, horizontal_alignment=ft.CrossAxisAlignment.START,
+                        rtl=True,
                     ),
+                    ft.IconButton(icon=ft.Icons.FAVORITE_ROUNDED, icon_color=t.accent,
+                                  on_click=lambda e, it=item: _confirm_remove(it, e)),
                 ],
                 spacing=8, alignment=ft.MainAxisAlignment.START,
             ),

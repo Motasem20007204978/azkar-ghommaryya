@@ -57,9 +57,43 @@ def build(page: ft.Page, app) -> ft.View:
                            alignment=ft.MainAxisAlignment.CENTER,
                            horizontal_alignment=ft.CrossAxisAlignment.CENTER),
     )
-    ring_stack = ft.Stack([_ring, ft.Container(content=_center, alignment=ft.Alignment.CENTER,
-                                                width=200, height=200)],
-                          alignment=ft.Alignment.CENTER)
+    _ring_stack_inner = ft.Container(content=_center, alignment=ft.Alignment.CENTER,
+                                      width=200, height=200)
+
+    # Fixed-height chrome around the ring: header, text card, nav row, hint
+    # text, their spacing/padding — the ring fills whatever is left over, or
+    # a tight flex constraint on a short screen squishes it into an oval.
+    _CHROME_HEIGHT = 58 + 90 + 46 + 20 + 16 * 3 + 32
+
+    def _apply_responsive_sizes():
+        width = page.width or page.window.width or 380
+        height = page.height or page.window.height or 700
+        size = max(150, min(width - 40, height - _CHROME_HEIGHT, 260))
+        center = round(size * 0.72)
+
+        _ring.width = _ring.height = size
+        _ring_stack_inner.width = _ring_stack_inner.height = size
+        ring_area.width = ring_area.height = size
+
+        _center.width = _center.height = center
+        _center.border_radius = center / 2
+
+        scale = size / 200
+        _lbl_count.size = round(38 * scale)
+        _lbl_of_target.size = round(13 * scale)
+
+    ring_stack = ft.Stack([_ring, _ring_stack_inner], alignment=ft.Alignment.CENTER)
+
+    def _on_page_resize(_=None):
+        _apply_responsive_sizes()
+        page.update()
+
+    async def _initial_size():
+        await asyncio.sleep(0.05)
+        _apply_responsive_sizes()
+        page.update()
+
+    page.on_resize = _on_page_resize
 
     def _complete_dialog():
         return ft.AlertDialog(
@@ -83,8 +117,8 @@ def build(page: ft.Page, app) -> ft.View:
         _ring.value = fraction
         _lbl_count.value = str(item["done"])
         _lbl_of_target.value = "" if free else f"من {item['count']}"
-        prev_btn.disabled = session.idx == 0
-        next_btn.disabled = session.idx == session.total_items - 1
+        left_btn.disabled = session.idx == 0
+        right_btn.disabled = session.idx == session.total_items - 1
 
     async def _tap(_=None):
         item = session.current
@@ -119,16 +153,19 @@ def build(page: ft.Page, app) -> ft.View:
         else:
             page.show_dialog(_complete_dialog())
 
-    prev_btn = ft.IconButton(icon=ft.Icons.CHEVRON_RIGHT_ROUNDED, icon_color=t.text_on_page,
+    left_btn = ft.IconButton(icon=ft.Icons.CHEVRON_LEFT_ROUNDED, icon_color=t.text_on_page,
                               on_click=_go_prev)
-    next_btn = ft.IconButton(icon=ft.Icons.CHEVRON_LEFT_ROUNDED, icon_color=t.text_on_page,
-                              on_click=_go_next)
+    right_btn = ft.IconButton(icon=ft.Icons.CHEVRON_RIGHT_ROUNDED, icon_color=t.text_on_page,
+                               on_click=_go_next)
 
-    nav_row = ft.Row([next_btn, ft.Container(expand=True), prev_btn],
+    nav_row = ft.Row([left_btn, ft.Container(expand=True), right_btn],
                       alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
 
-    ring_area = ft.Container(content=ring_stack, on_click=_tap, alignment=ft.Alignment.CENTER)
+    ring_area = ft.Container(content=ring_stack, on_click=_tap, alignment=ft.Alignment.CENTER,
+                              width=200, height=200)
 
+    _apply_responsive_sizes()
+    page.run_task(_initial_size)
     _refresh()
 
     body = ft.Column(
@@ -140,6 +177,7 @@ def build(page: ft.Page, app) -> ft.View:
                     text_align=ft.TextAlign.CENTER),
         ],
         spacing=16, expand=True, scroll=ft.ScrollMode.AUTO,
+        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
     )
 
     return ft.View(

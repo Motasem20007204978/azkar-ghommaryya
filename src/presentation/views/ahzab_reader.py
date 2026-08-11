@@ -60,6 +60,20 @@ def build(page: ft.Page, app) -> ft.View:
     t = theme.active()
 
     hizb = getattr(app, "pending_hizb", None) or AHZAB[0]
+    favorites = app.favorites
+
+    def _fav_icon() -> str:
+        return ft.Icons.FAVORITE_ROUNDED if favorites.is_favorite(hizb["body"]) \
+            else ft.Icons.FAVORITE_BORDER_ROUNDED
+
+    fav_button = ft.IconButton(icon=_fav_icon(), icon_color=t.accent)
+
+    def _toggle_favorite(_=None):
+        favorites.toggle(hizb["body"], "الأحزاب والوظائف", hizb["title"])
+        fav_button.icon = _fav_icon()
+        page.update()
+
+    fav_button.on_click = _toggle_favorite
 
     paragraphs = [p for p in hizb["body"].split("\n\n") if p.strip()]
 
@@ -67,7 +81,7 @@ def build(page: ft.Page, app) -> ft.View:
         content=ft.Column(
             [
                 ft.Text(p, size=17, color=t.text_on_page, font_family=AR_FONT,
-                         text_align=ft.TextAlign.RIGHT)
+                         text_align=ft.TextAlign.RIGHT, style=ft.TextStyle(height=1.8))
                 for p in paragraphs
             ],
             spacing=16,
@@ -88,7 +102,7 @@ def build(page: ft.Page, app) -> ft.View:
     return ft.View(
         route="/ahzab_reader",
         controls=[
-            build_top_bar(page, hizb["title"], back_route="/ahzab"),
+            build_top_bar(page, hizb["title"], back_route="/ahzab", action=fav_button),
             body,
         ],
         padding=0,

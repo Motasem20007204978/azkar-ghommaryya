@@ -19,7 +19,7 @@ _GAZA_TZ = ZoneInfo("Asia/Gaza")
 
 # EGYPTIAN + these fixed-minute offsets track the Gaza Ministry of
 # Awqaf calendar (gazahelal) to within ~1 minute across a full month.
-_GAZA_ADJUSTMENTS = PrayerAdjustments(fajr=1, sunrise=1, dhuhr=-2, asr=0, maghrib=3, isha=0)
+_GAZA_ADJUSTMENTS = PrayerAdjustments(fajr=0, sunrise=1, dhuhr=-1, asr=0, maghrib=2, isha=-1)
 
 
 @dataclass(frozen=True)

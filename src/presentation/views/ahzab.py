@@ -58,7 +58,7 @@ def build(page: ft.Page, app) -> ft.View:
 
     body = ft.ListView(
         [_card(h) for h in AHZAB],
-        spacing=12, padding=ft.Padding(14, 12, 14, 24), expand=True,
+        spacing=16, padding=ft.Padding(14, 12, 14, 24), expand=True,
     )
 
     return ft.View(
