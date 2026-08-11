@@ -17,6 +17,7 @@ from domain.dhikr import DhikrSession
 from domain.prayer import PrayerSchedule
 from domain.content import ContentRepository
 from domain import content_sync
+from domain import daily_progress
 
 from domain.favorites import FavoritesRepository
 from domain.tasbih_stats import TasbihStatsRepository
@@ -64,13 +65,21 @@ class AppState:
         self.daily_wird_session = DhikrSession(c.daily_wird)
         self.wazifa_session = DhikrSession(c.wazifa_shadhiliyya)
         self.wird_am_session = DhikrSession(c.wird_am)
-        self.azkar_sabah_session = DhikrSession(c.wird_sabah)
-        self.azkar_masaa_session = DhikrSession(c.wird_masaa)
-        self.muaqqibat_fajr_session = DhikrSession(c.muaqqibat_fajr)
-        self.muaqqibat_dhuhr_session = DhikrSession(c.muaqqibat_dhuhr)
-        self.muaqqibat_asr_session = DhikrSession(c.muaqqibat_asr)
-        self.muaqqibat_maghrib_session = DhikrSession(c.muaqqibat_maghrib)
-        self.muaqqibat_isha_session = DhikrSession(c.muaqqibat_isha)
+        self.azkar_sabah_session = self._daily_session("azkar_sabah_session", c.wird_sabah)
+        self.azkar_masaa_session = self._daily_session("azkar_masaa_session", c.wird_masaa)
+        self.muaqqibat_fajr_session = self._daily_session("muaqqibat_fajr_session", c.muaqqibat_fajr)
+        self.muaqqibat_dhuhr_session = self._daily_session("muaqqibat_dhuhr_session", c.muaqqibat_dhuhr)
+        self.muaqqibat_asr_session = self._daily_session("muaqqibat_asr_session", c.muaqqibat_asr)
+        self.muaqqibat_maghrib_session = self._daily_session("muaqqibat_maghrib_session", c.muaqqibat_maghrib)
+        self.muaqqibat_isha_session = self._daily_session("muaqqibat_isha_session", c.muaqqibat_isha)
+
+    @staticmethod
+    def _daily_session(key: str, items) -> DhikrSession:
+        """Build an azkar-menu session whose tap progress survives app
+        restarts on the same day, and resets automatically the next day."""
+        session = DhikrSession(items, on_change=lambda: daily_progress.save(key, session))
+        daily_progress.restore(key, session)
+        return session
 
     def reload_content(self):
         """Re-read content JSON (bundled seed + any synced cache) and rebuild
