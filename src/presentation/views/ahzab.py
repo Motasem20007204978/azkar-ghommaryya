@@ -5,7 +5,6 @@ import flet as ft
 from core import theme
 from core.theme import AR_FONT
 from presentation.controls.nav import build_top_bar, go
-from data.ahzab import AHZAB
 
 
 def _preview(hizb: dict) -> str:
@@ -57,7 +56,7 @@ def build(page: ft.Page, app) -> ft.View:
         )
 
     body = ft.ListView(
-        [_card(h) for h in AHZAB],
+        [_card(h) for h in app.content.ahzab],
         spacing=16, padding=ft.Padding(14, 12, 14, 24), expand=True,
     )
 

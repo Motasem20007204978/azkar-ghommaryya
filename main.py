@@ -15,11 +15,8 @@ import flet as ft
 
 from domain.dhikr import DhikrSession
 from domain.prayer import PrayerSchedule
-from data.wird import DAILY_WIRD, WAZIFA_SHADHILIYYA, WIRD_AM
-from data.azkar import WIRD_SABAH, WIRD_MASAA
-from data.muaqqibat import (
-    MUAQQIBAT_FAJR, MUAQQIBAT_DHUHR, MUAQQIBAT_ASR, MUAQQIBAT_MAGHRIB, MUAQQIBAT_ISHA,
-)
+from domain.content import ContentRepository
+from domain import content_sync
 
 from domain.favorites import FavoritesRepository
 from domain.tasbih_stats import TasbihStatsRepository
@@ -43,32 +40,43 @@ class AppState:
         self.tasbih_stats = TasbihStatsRepository()
         self.quick_access = QuickAccessRepository()
         self.theme_repo = ThemeRepository()
-        self.prayer_schedule = PrayerSchedule()
-        self.daily_wird_session = DhikrSession(DAILY_WIRD)
-        self.wazifa_session = DhikrSession(WAZIFA_SHADHILIYYA)
-        self.wird_am_session = DhikrSession(WIRD_AM)
-        self.azkar_sabah_session = DhikrSession(WIRD_SABAH)
-        self.azkar_masaa_session = DhikrSession(WIRD_MASAA)
-        self.muaqqibat_fajr_session = DhikrSession(MUAQQIBAT_FAJR)
-        self.muaqqibat_dhuhr_session = DhikrSession(MUAQQIBAT_DHUHR)
-        self.muaqqibat_asr_session = DhikrSession(MUAQQIBAT_ASR)
-        self.muaqqibat_maghrib_session = DhikrSession(MUAQQIBAT_MAGHRIB)
-        self.muaqqibat_isha_session = DhikrSession(MUAQQIBAT_ISHA)
+        self.content = ContentRepository()
+        self.prayer_schedule = PrayerSchedule(self.content)
+        self._build_sessions()
         # Set by a screen just before navigating to "/reader":
         # (DhikrSession, title, back_route).
         self.pending_reader = None
         # Set by ahzab.py just before navigating to "/ahzab_reader": the
-        # selected hizb dict from data.ahzab.AHZAB.
+        # selected hizb dict from content.ahzab.
         self.pending_hizb = None
         # Set by adiya.py just before navigating to "/adiya_reader": the
-        # selected dua dict from data.adiya.ADIYA.
+        # selected dua dict from content.adiya.
         self.pending_dua = None
         # Set by awrad_menu.py just before navigating to "/awrad_reader":
-        # the selected entry dict from data.awrad.AWRAD_TEXTS.
+        # the selected entry dict from content.awrad.
         self.pending_awrad = None
         # Set to a real callback in main(); lets a screen (e.g. Settings,
         # after switching themes) force the current route to rebuild.
         self.rebuild = lambda: None
+
+    def _build_sessions(self):
+        c = self.content
+        self.daily_wird_session = DhikrSession(c.daily_wird)
+        self.wazifa_session = DhikrSession(c.wazifa_shadhiliyya)
+        self.wird_am_session = DhikrSession(c.wird_am)
+        self.azkar_sabah_session = DhikrSession(c.wird_sabah)
+        self.azkar_masaa_session = DhikrSession(c.wird_masaa)
+        self.muaqqibat_fajr_session = DhikrSession(c.muaqqibat_fajr)
+        self.muaqqibat_dhuhr_session = DhikrSession(c.muaqqibat_dhuhr)
+        self.muaqqibat_asr_session = DhikrSession(c.muaqqibat_asr)
+        self.muaqqibat_maghrib_session = DhikrSession(c.muaqqibat_maghrib)
+        self.muaqqibat_isha_session = DhikrSession(c.muaqqibat_isha)
+
+    def reload_content(self):
+        """Re-read content JSON (bundled seed + any synced cache) and rebuild
+        every DhikrSession from it. Called after content_sync finds updates."""
+        self.content.reload()
+        self._build_sessions()
 
 
 # Routes ported so far. Anything else falls back to a "not yet ported"
@@ -140,6 +148,14 @@ def main(page: ft.Page):
 
     page.on_route_change = route_change
     page.run_task(page.push_route, "/splash")
+
+    async def _sync_content():
+        updated = await content_sync.sync_all(app)
+        if updated:
+            app.reload_content()
+            app.rebuild()
+
+    page.run_task(_sync_content)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,6 @@ import flet as ft
 from core import theme
 from core.theme import AR_FONT
 from presentation.controls.nav import build_top_bar, go
-from data.awrad import AWRAD_TEXTS
 
 
 def _note_pill(t, note: str) -> ft.Control:
@@ -33,7 +32,7 @@ def _note_pill(t, note: str) -> ft.Control:
 def build(page: ft.Page, app) -> ft.View:
     t = theme.active()
 
-    item = getattr(app, "pending_awrad", None) or AWRAD_TEXTS[0]
+    item = getattr(app, "pending_awrad", None) or app.content.awrad[0]
     favorites = app.favorites
 
     def _fav_icon() -> str:

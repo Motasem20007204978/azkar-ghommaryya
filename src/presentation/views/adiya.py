@@ -5,7 +5,6 @@ import flet as ft
 from core import theme
 from core.theme import AR_FONT
 from presentation.controls.nav import build_top_bar, go
-from data.adiya import ADIYA
 
 
 def _preview(dua: dict) -> str:
@@ -67,7 +66,7 @@ def build(page: ft.Page, app) -> ft.View:
     )
 
     body = ft.ListView(
-        [header, *[_card(d) for d in ADIYA]],
+        [header, *[_card(d) for d in app.content.adiya]],
         spacing=16, padding=ft.Padding(4, 5, 4, 10), expand=True,
     )
 

@@ -9,9 +9,7 @@ from core.theme import AR_FONT, image_asset
 from presentation.controls.nav import build_nav_bar, go
 from presentation.controls.cards import PrayerCard, WirdCard, HikmaCard
 
-from data.content import HIKAM
 from data.quick_access import QUICK_ACCESS_BY_ID
-from data.awrad import AWRAD_TEXTS_BY_ID
 
 # Ported from app/presentation/widgets/drawer.py (_MENU_ITEMS).
 _DRAWER_ITEMS = [
@@ -162,8 +160,9 @@ def build(page: ft.Page, app) -> ft.View:
             all_prayers=all_prayers, next_idx=next_idx,
         )
 
+        hikam = app.content.hikam
         day_idx = (datetime.now().weekday() + 1) % 7
-        h_text, h_chapter = HIKAM[day_idx % len(HIKAM)]
+        h_text, h_chapter = hikam[day_idx % len(hikam)]
         hikma_card.update(text=h_text, source=h_chapter)
 
         wird_card.update(wird_name=sched.day_wird())
@@ -242,7 +241,7 @@ def _open_wird(page: ft.Page, app):
     open the full-text prose reader (data.awrad); everything else falls back
     to the tap-counted daily wird session."""
     if app.prayer_schedule.day_wird() == "الوظيفة الشاذلية":
-        app.pending_awrad = AWRAD_TEXTS_BY_ID["wird_wazifa_shadhiliyya"]
+        app.pending_awrad = app.content.awrad_by_id["wird_wazifa_shadhiliyya"]
         go(page, "/awrad_reader")
         return
     app.pending_reader = (app.daily_wird_session, "الورد اليومي", "/home")

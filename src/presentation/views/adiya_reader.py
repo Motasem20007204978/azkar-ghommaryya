@@ -10,7 +10,6 @@ import flet as ft
 from core import theme
 from core.theme import AR_FONT
 from presentation.controls.nav import build_top_bar, go
-from data.adiya import ADIYA
 
 
 def _header(t) -> ft.Control:
@@ -59,7 +58,7 @@ def _note_pill(t, note: str) -> ft.Control:
 def build(page: ft.Page, app) -> ft.View:
     t = theme.active()
 
-    dua = getattr(app, "pending_dua", None) or ADIYA[0]
+    dua = getattr(app, "pending_dua", None) or app.content.adiya[0]
     favorites = app.favorites
 
     def _fav_icon() -> str:

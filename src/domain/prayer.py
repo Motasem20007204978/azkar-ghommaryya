@@ -10,9 +10,6 @@ from adhanpy.calculation.CalculationParameters import CalculationParameters
 from adhanpy.calculation.Madhab import Madhab
 from adhanpy.calculation.PrayerAdjustments import PrayerAdjustments
 
-from data.content import DAY_NAMES
-from data.wird import DAY_WIRD_MAP
-
 # Gaza City, Palestine.
 _GAZA_COORDINATES = (31.5017, 34.4668)
 _GAZA_TZ = ZoneInfo("Asia/Gaza")
@@ -52,7 +49,8 @@ def _calculate_prayers(for_date: date_cls) -> list[Prayer]:
 class PrayerSchedule:
     """Gaza City, Palestine prayer times, calculated daily via the adhan library."""
 
-    def __init__(self):
+    def __init__(self, content):
+        self._content = content
         self._cached_date: date_cls | None = None
         self._cached_prayers: list[Prayer] = []
 
@@ -102,11 +100,10 @@ class PrayerSchedule:
             h_str = f"{_n(hh)} ساعات"
         return f"المتبقي: {h_str} و{_n(mm)} دقيقة" if mm else f"المتبقي: {h_str}"
 
-    @staticmethod
-    def today_label() -> str:
+    def today_label(self) -> str:
         """e.g. 'الثلاثاء'"""
         day_idx = (datetime.now(_GAZA_TZ).weekday() + 1) % 7  # Mon=0→Sun=0
-        return DAY_NAMES[day_idx]
+        return self._content.day_names[day_idx]
 
     @staticmethod
     def greeting() -> str:
@@ -117,7 +114,6 @@ class PrayerSchedule:
         if h < 20:  return "مساء الخير"
         return "مساء النور"
 
-    @staticmethod
-    def day_wird() -> str:
+    def day_wird(self) -> str:
         day_idx = (datetime.now(_GAZA_TZ).weekday() + 1) % 7
-        return DAY_WIRD_MAP.get(day_idx, "الوظيفة الشاذلية")
+        return self._content.day_wird_map.get(day_idx, "الوظيفة الشاذلية")

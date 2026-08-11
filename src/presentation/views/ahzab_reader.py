@@ -11,7 +11,6 @@ import flet as ft
 from core import theme
 from core.theme import AR_FONT
 from presentation.controls.nav import build_top_bar, go
-from data.ahzab import AHZAB
 
 
 def _poem_card(t, hizb: dict) -> ft.Control:
@@ -59,7 +58,7 @@ def _note_pill(t, note: str) -> ft.Control:
 def build(page: ft.Page, app) -> ft.View:
     t = theme.active()
 
-    hizb = getattr(app, "pending_hizb", None) or AHZAB[0]
+    hizb = getattr(app, "pending_hizb", None) or app.content.ahzab[0]
     favorites = app.favorites
 
     def _fav_icon() -> str:
