@@ -21,6 +21,7 @@ def build(page: ft.Page, app) -> ft.View:
 
     def _open(hizb: dict, _=None):
         app.pending_hizb = hizb
+        app.pending_hizb_back = "/ahzab"
         go(page, "/ahzab_reader")
 
     def _card(hizb: dict) -> ft.Control:

@@ -59,6 +59,7 @@ def build(page: ft.Page, app) -> ft.View:
     t = theme.active()
 
     hizb = getattr(app, "pending_hizb", None) or app.content.ahzab[0]
+    back_route = getattr(app, "pending_hizb_back", "/ahzab")
     favorites = app.favorites
 
     def _fav_icon() -> str:
@@ -68,7 +69,7 @@ def build(page: ft.Page, app) -> ft.View:
     fav_button = ft.IconButton(icon=_fav_icon(), icon_color=t.accent)
 
     def _toggle_favorite(_=None):
-        favorites.toggle(hizb["body"], "الأحزاب والوظائف", hizb["title"])
+        favorites.toggle(hizb["body"], "الأحزاب والوظائف", hizb["title"], kind="ahzab", ref_id=hizb["id"])
         fav_button.icon = _fav_icon()
         page.update()
 
@@ -101,7 +102,7 @@ def build(page: ft.Page, app) -> ft.View:
     return ft.View(
         route="/ahzab_reader",
         controls=[
-            build_top_bar(page, hizb["title"], back_route="/ahzab", action=fav_button),
+            build_top_bar(page, hizb["title"], back_route=back_route, action=fav_button),
             body,
         ],
         padding=0,

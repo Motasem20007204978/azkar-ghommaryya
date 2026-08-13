@@ -18,6 +18,7 @@ def build(page: ft.Page, app) -> ft.View:
 
     def _open(dua: dict, _=None):
         app.pending_dua = dua
+        app.pending_dua_back = "/adiya"
         go(page, "/adiya_reader")
 
     def _card(dua: dict) -> ft.Control:

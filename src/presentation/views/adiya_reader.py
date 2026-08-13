@@ -59,6 +59,7 @@ def build(page: ft.Page, app) -> ft.View:
     t = theme.active()
 
     dua = getattr(app, "pending_dua", None) or app.content.adiya[0]
+    back_route = getattr(app, "pending_dua_back", "/adiya")
     favorites = app.favorites
 
     def _fav_icon() -> str:
@@ -68,7 +69,7 @@ def build(page: ft.Page, app) -> ft.View:
     fav_button = ft.IconButton(icon=_fav_icon(), icon_color=t.accent)
 
     def _toggle_favorite(_=None):
-        favorites.toggle(dua["body"], "الأدعية", dua["title"])
+        favorites.toggle(dua["body"], "الأدعية", dua["title"], kind="adiya", ref_id=dua["id"])
         fav_button.icon = _fav_icon()
         page.update()
 
@@ -102,7 +103,7 @@ def build(page: ft.Page, app) -> ft.View:
     return ft.View(
         route="/adiya_reader",
         controls=[
-            build_top_bar(page, dua["title"], back_route="/adiya", action=fav_button),
+            build_top_bar(page, dua["title"], back_route=back_route, action=fav_button),
             body,
         ],
         padding=0,

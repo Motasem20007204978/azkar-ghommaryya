@@ -19,6 +19,22 @@ _DRAWER_ITEMS = [
     ("الأحزاب", "/ahzab", ft.Icons.BOOKMARKS_OUTLINED),
 ]
 
+# Sunday=0 .. Saturday=6, matching prayer.py's day-index convention.
+_DAY_AWRAD_ID = {
+    0: "wird_wazifa_shadhiliyya",  # Sunday
+    1: "wird_ithnayn",             # Monday
+    2: "wird_wazifa_shadhiliyya",  # Tuesday
+    3: "wird_wazifa_shadhiliyya",  # Wednesday
+    4: "wird_khamis",              # Thursday
+    5: "wird_jumua",               # Friday
+    6: "wird_sabt",                # Saturday
+}
+
+
+def _today_wird_item(app):
+    day_idx = (datetime.now().weekday() + 1) % 7
+    return app.content.awrad_by_id[_DAY_AWRAD_ID[day_idx]]
+
 
 async def _safe_close_drawer(page: ft.Page):
     # page.run_task schedules this on the event loop; if the window/session
@@ -115,6 +131,10 @@ def _quick_card(entry: dict, page: ft.Page, app) -> ft.Control:
             session = getattr(app, entry["session_attr"])
             app.pending_reader = (session, entry["title"], "/home")
             go(page, "/reader")
+        elif "awrad_id" in entry:
+            app.pending_awrad = app.content.awrad_by_id[entry["awrad_id"]]
+            app.pending_awrad_back = "/home"
+            go(page, "/awrad_reader")
         else:
             go(page, entry["route"])
 
@@ -165,7 +185,7 @@ def build(page: ft.Page, app) -> ft.View:
         h_text, h_chapter = hikam[day_idx % len(hikam)]
         hikma_card.update(text=h_text, source=h_chapter)
 
-        wird_card.update(wird_name=sched.day_wird())
+        wird_card.update(wird_name=_today_wird_item(app)["title"])
 
         lbl_date.value = f"{sched.today_label()} — {sched.greeting()}"
         page.update()
@@ -237,12 +257,7 @@ def build(page: ft.Page, app) -> ft.View:
 
 
 def _open_wird(page: ft.Page, app):
-    """Open the wird matching today's day_wird() label. الوظيفة الشاذلية days
-    open the full-text prose reader (data.awrad); everything else falls back
-    to the tap-counted daily wird session."""
-    if app.prayer_schedule.day_wird() == "الوظيفة الشاذلية":
-        app.pending_awrad = app.content.awrad_by_id["wird_wazifa_shadhiliyya"]
-        go(page, "/awrad_reader")
-        return
-    app.pending_reader = (app.daily_wird_session, "الورد اليومي", "/home")
-    go(page, "/reader")
+    """Open today's assigned awrad item as full-text prose, back arrow to home."""
+    app.pending_awrad = _today_wird_item(app)
+    app.pending_awrad_back = "/home"
+    go(page, "/awrad_reader")

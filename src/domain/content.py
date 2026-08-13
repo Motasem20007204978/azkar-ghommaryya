@@ -49,6 +49,7 @@ class ContentRepository:
         content = _load_section("content")
 
         self.ahzab = ahzab
+        self.ahzab_by_id = {h["id"]: h for h in ahzab}
         self.wird_sabah = azkar["sabah"]
         self.wird_masaa = azkar["masaa"]
         self.adiya = adiya
@@ -63,7 +64,6 @@ class ContentRepository:
         self.daily_wird = wird["daily_wird"]
         self.wazifa_shadhiliyya = wird["wazifa_shadhiliyya"]
         self.wird_am = wird["wird_am"]
-        self.day_wird_map = {int(k): v for k, v in wird["day_wird_map"].items()}
         self.hikam = content["hikam"]
         self.duas = content["duas"]
         self.jummah_sections = content["jummah_sections"]

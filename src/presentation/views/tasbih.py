@@ -135,7 +135,7 @@ def build(page: ft.Page, app) -> ft.View:
     # primary button, stats row, their spacing/padding, and the bottom nav —
     # the ring must fit whatever vertical space is left over, or a tight
     # flex constraint on a short screen squishes it into an oval.
-    _CHROME_HEIGHT = 58 + 78 + 46 + 56 + 20 + 14 * 4 + 14 + 8 + 72
+    _CHROME_HEIGHT = 58 + 78 + 46 + 20 + 14 * 4 + 14 + 8 + 72
 
     def _apply_responsive_sizes():
         width = page.width or page.window.width or 380
@@ -219,13 +219,10 @@ def build(page: ft.Page, app) -> ft.View:
 
     _select_target(state["target"])  # sync initial labels
 
-    # ── Primary tap button ────────────────────────────────────────────
-    primary_btn = ft.Container(
-        content=ft.Text("اضغط للعدّ", size=19, weight=ft.FontWeight.BOLD,
-                         color=t.page_bg, font_family=AR_FONT,
-                         text_align=ft.TextAlign.CENTER),
-        height=56, border_radius=16, bgcolor=t.accent_on_page, alignment=ft.Alignment.CENTER,
-        ink=True, on_click=_tap,
+    # ── Tap hint ────────────────────────────────────────────────────────
+    tap_hint = ft.Text(
+        "اضغط على الدائرة للعدّ", size=13, color=t.text_muted_on_page,
+        font_family=AR_FONT, text_align=ft.TextAlign.CENTER,
     )
 
     # ── Bottom stats ──────────────────────────────────────────────────
@@ -248,14 +245,20 @@ def build(page: ft.Page, app) -> ft.View:
 
     _reset_dialog = ft.AlertDialog(
         modal=True,
-        bgcolor=t.page_bg,
+        bgcolor=t.panel_card,
         shape=ft.RoundedRectangleBorder(radius=18),
         icon=ft.Icon(ft.Icons.REFRESH_ROUNDED, color=t.accent_on_page, size=30),
         content=ft.Text("إعادة تعيين العدّ الحالي إلى صفر؟", size=16, weight=ft.FontWeight.BOLD,
                          color=t.text_on_page, font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
         actions=[
-            ft.TextButton("إلغاء", on_click=lambda _: page.pop_dialog()),
-            ft.TextButton("إعادة تعيين", on_click=lambda _: _do_reset()),
+            ft.TextButton(
+                "إلغاء", on_click=lambda _: page.pop_dialog(),
+                style=ft.ButtonStyle(color=t.text_muted_on_page),
+            ),
+            ft.TextButton(
+                "إعادة تعيين", on_click=lambda _: _do_reset(),
+                style=ft.ButtonStyle(color=t.accent_on_page),
+            ),
         ],
         actions_alignment=ft.MainAxisAlignment.CENTER,
     )
@@ -300,7 +303,7 @@ def build(page: ft.Page, app) -> ft.View:
 
         return ft.AlertDialog(
             modal=False,
-            bgcolor=t.page_bg,
+            bgcolor=t.panel_card,
             shape=ft.RoundedRectangleBorder(radius=20),
             title=ft.Text("اختر الذِّكر", size=18, weight=ft.FontWeight.BOLD,
                           color=t.text_on_page, font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
@@ -310,7 +313,12 @@ def build(page: ft.Page, app) -> ft.View:
                 [_option(i, phrase) for i, phrase in enumerate(_DHIKR)],
                 spacing=8, tight=True,
             ),
-            actions=[ft.TextButton("إلغاء", on_click=lambda _: page.pop_dialog())],
+            actions=[
+                ft.TextButton(
+                    "إلغاء", on_click=lambda _: page.pop_dialog(),
+                    style=ft.ButtonStyle(color=t.text_muted_on_page),
+                ),
+            ],
             actions_alignment=ft.MainAxisAlignment.CENTER,
         )
 
@@ -319,10 +327,11 @@ def build(page: ft.Page, app) -> ft.View:
             dhikr_card,
             pills_row,
             ft.Container(content=ring_area, alignment=ft.Alignment.CENTER, expand=True),
-            primary_btn,
+            tap_hint,
             stats_row,
         ],
         spacing=14, expand=True, scroll=ft.ScrollMode.AUTO,
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
     )
 
     return ft.View(

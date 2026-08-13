@@ -17,6 +17,7 @@ def build(page: ft.Page, app) -> ft.View:
 
     def _open_awrad(item: dict, _=None):
         app.pending_awrad = item
+        app.pending_awrad_back = "/awrad_menu"
         go(page, "/awrad_reader")
 
     def _row(icon, title: str) -> ft.Control:

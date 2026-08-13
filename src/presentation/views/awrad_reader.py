@@ -33,6 +33,7 @@ def build(page: ft.Page, app) -> ft.View:
     t = theme.active()
 
     item = getattr(app, "pending_awrad", None) or app.content.awrad[0]
+    back_route = getattr(app, "pending_awrad_back", "/awrad_menu")
     favorites = app.favorites
 
     def _fav_icon() -> str:
@@ -42,7 +43,7 @@ def build(page: ft.Page, app) -> ft.View:
     fav_button = ft.IconButton(icon=_fav_icon(), icon_color=t.accent)
 
     def _toggle_favorite(_=None):
-        favorites.toggle(item["body"], "الأوراد", item["title"])
+        favorites.toggle(item["body"], "الأوراد", item["title"], kind="awrad", ref_id=item["id"])
         fav_button.icon = _fav_icon()
         page.update()
 
@@ -76,7 +77,7 @@ def build(page: ft.Page, app) -> ft.View:
     return ft.View(
         route="/awrad_reader",
         controls=[
-            build_top_bar(page, item["title"], back_route="/awrad_menu", action=fav_button),
+            build_top_bar(page, item["title"], back_route=back_route, action=fav_button),
             body,
         ],
         padding=0,

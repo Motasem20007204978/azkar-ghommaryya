@@ -15,7 +15,22 @@ def build(page: ft.Page, app) -> ft.View:
     favorites = app.favorites
     list_view = ft.ListView(spacing=16, padding=ft.Padding(14, 12, 14, 88), expand=True)
 
+    _KIND_ROUTES = {
+        "awrad": ("awrad_by_id", "pending_awrad", "pending_awrad_back", "/awrad_reader"),
+        "adiya": ("adiya_by_id", "pending_dua", "pending_dua_back", "/adiya_reader"),
+        "ahzab": ("ahzab_by_id", "pending_hizb", "pending_hizb_back", "/ahzab_reader"),
+    }
+
     def _open_item(item: dict, _=None):
+        route_info = _KIND_ROUTES.get(item.get("kind"))
+        if route_info:
+            by_id_attr, pending_attr, back_attr, route = route_info
+            content_item = getattr(app.content, by_id_attr).get(item.get("ref_id"))
+            if content_item is not None:
+                setattr(app, pending_attr, content_item)
+                setattr(app, back_attr, "/favorites")
+                go(page, route)
+                return
         session = DhikrSession([{"text": item["text"], "count": FREE_COUNT}])
         app.pending_reader = (session, item.get("label") or "المفضلة", "/favorites")
         go(page, "/reader")

@@ -114,6 +114,3 @@ class PrayerSchedule:
         if h < 20:  return "مساء الخير"
         return "مساء النور"
 
-    def day_wird(self) -> str:
-        day_idx = (datetime.now(_GAZA_TZ).weekday() + 1) % 7
-        return self._content.day_wird_map.get(day_idx, "الوظيفة الشاذلية")

@@ -22,13 +22,19 @@ class FavoritesRepository:
     def is_favorite(self, text: str) -> bool:
         return self._s().exists(self.key_for(text))
 
-    def toggle(self, text: str, source: str, label: str) -> bool:
-        """Add if absent, remove if present. Returns True when now a favourite."""
+    def toggle(self, text: str, source: str, label: str,
+               kind: str | None = None, ref_id: str | None = None) -> bool:
+        """Add if absent, remove if present. Returns True when now a favourite.
+
+        `kind`/`ref_id` (e.g. kind="awrad", ref_id="wird_sabt") let the
+        favorites screen reopen the original reader instead of a synthetic
+        tap-counter; omit for content types without a dedicated reader.
+        """
         k, s = self.key_for(text), self._s()
         if s.exists(k):
             s.delete(k)
             return False
-        s.put(k, text=text, source=source, label=label)
+        s.put(k, text=text, source=source, label=label, kind=kind, ref_id=ref_id)
         return True
 
     def remove(self, key: str):
