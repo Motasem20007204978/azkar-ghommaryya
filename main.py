@@ -16,7 +16,6 @@ import flet as ft
 from domain.dhikr import DhikrSession
 from domain.prayer import PrayerSchedule
 from domain.content import ContentRepository
-from domain import content_sync
 from domain import daily_progress
 
 from domain.favorites import FavoritesRepository
@@ -26,11 +25,18 @@ from domain.theme import ThemeRepository
 from core import theme as theme_module
 from core.theme import ASSETS_DIR
 
-from presentation.views import (
-    splash, home, tasbih, favorites, settings, dhikr_reader, quick_access_editor,
-    ahzab, ahzab_reader, adiya, adiya_reader, azkar_menu,
-    awrad_menu, awrad_reader,
-)
+# Every other view/route (and domain.content_sync, which pulls in httpx) is
+# imported lazily below, only once its route/task actually runs — splash is
+# the one screen guaranteed to run on every launch, so it's the only view
+# imported eagerly.
+from presentation.views import splash
+
+
+def _view(name: str):
+    """Lazy-import a presentation.views module by route name, so a route
+    the user never visits never pays for importing it (or its content)."""
+    import importlib
+    return importlib.import_module(f"presentation.views.{name}")
 
 
 class AppState:
@@ -92,21 +98,21 @@ class AppState:
 # placeholder so navigation never dead-ends during the incremental port.
 _BUILDERS = {
     "/splash": lambda page, app: splash.build(page),
-    "/home": lambda page, app: home.build(page, app),
-    "/tasbih": lambda page, app: tasbih.build(page, app),
-    "/favorites": lambda page, app: favorites.build(page, app),
-    "/settings": lambda page, app: settings.build(page, app),
-    "/reader": lambda page, app: dhikr_reader.build(page, app),
-    "/quick_access_editor": lambda page, app: quick_access_editor.build(page, app),
-    "/ahzab": lambda page, app: ahzab.build(page, app),
-    "/ahzab_reader": lambda page, app: ahzab_reader.build(page, app),
-    "/adiya": lambda page, app: adiya.build(page, app),
-    "/adiya_reader": lambda page, app: adiya_reader.build(page, app),
-    "/azkar_menu": lambda page, app: azkar_menu.build(page, app),
+    "/home": lambda page, app: _view("home").build(page, app),
+    "/tasbih": lambda page, app: _view("tasbih").build(page, app),
+    "/favorites": lambda page, app: _view("favorites").build(page, app),
+    "/settings": lambda page, app: _view("settings").build(page, app),
+    "/reader": lambda page, app: _view("dhikr_reader").build(page, app),
+    "/quick_access_editor": lambda page, app: _view("quick_access_editor").build(page, app),
+    "/ahzab": lambda page, app: _view("ahzab").build(page, app),
+    "/ahzab_reader": lambda page, app: _view("ahzab_reader").build(page, app),
+    "/adiya": lambda page, app: _view("adiya").build(page, app),
+    "/adiya_reader": lambda page, app: _view("adiya_reader").build(page, app),
+    "/azkar_menu": lambda page, app: _view("azkar_menu").build(page, app),
     "/azkar/azkar_sabah": lambda page, app: _open_azkar(page, app, "azkar_sabah_session", "أذكار الصباح"),
     "/azkar/azkar_masaa": lambda page, app: _open_azkar(page, app, "azkar_masaa_session", "أذكار المساء"),
-    "/awrad_menu": lambda page, app: awrad_menu.build(page, app),
-    "/awrad_reader": lambda page, app: awrad_reader.build(page, app),
+    "/awrad_menu": lambda page, app: _view("awrad_menu").build(page, app),
+    "/awrad_reader": lambda page, app: _view("awrad_reader").build(page, app),
 }
 
 
@@ -115,7 +121,7 @@ def _open_azkar(page: ft.Page, app, session_attr: str, title: str) -> ft.View:
     the tap-counted reader — sets pending_reader then delegates, same as
     home.py's session_attr quick-access cards do explicitly before go()."""
     app.pending_reader = (getattr(app, session_attr), title, "/home")
-    return dhikr_reader.build(page, app)
+    return _view("dhikr_reader").build(page, app)
 
 
 def _placeholder(page: ft.Page, route: str) -> ft.View:
@@ -159,6 +165,9 @@ def main(page: ft.Page):
     page.run_task(page.push_route, "/splash")
 
     async def _sync_content():
+        # Lazy: content_sync pulls in httpx (+ anyio/httpcore/certifi) — no
+        # reason to pay that import cost before the first frame paints.
+        from domain import content_sync
         updated = await content_sync.sync_all(app)
         if updated:
             app.reload_content()
