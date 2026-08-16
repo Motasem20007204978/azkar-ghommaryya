@@ -64,7 +64,7 @@ class UpdateController:
             )
         actions.append(
             ft.TextButton(
-                content=ft.Text("تحميل من Google Drive", font_family=AR_FONT, size=14,
+                content=ft.Text("تحديث", font_family=AR_FONT, size=14,
                                  color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD),
                 on_click=lambda e: self._page.run_task(self._open_drive, meta),
                 style=ft.ButtonStyle(
