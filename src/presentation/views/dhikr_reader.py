@@ -29,7 +29,26 @@ def build(page: ft.Page, app) -> ft.View:
     else:
         session, title, back_route = DhikrSession([{"text": "لا يوجد محتوى لعرضه", "count": 1}]), "القارئ", "/home"
 
-    header = build_top_bar(page, title, back_route=back_route)
+    favorites = app.favorites
+
+    # Favorites the WHOLE session (every sentence, each keeping its own
+    # repeat count) as one unit, not just whichever sentence happens to be
+    # on screen — an azkar-menu session is a list of many separately-
+    # counted sentences, not a single text like ahzab/adiya/awrad.
+    def _fav_icon() -> str:
+        return ft.Icons.FAVORITE_ROUNDED if favorites.is_favorite_items(session.items) \
+            else ft.Icons.FAVORITE_BORDER_ROUNDED
+
+    fav_button = ft.IconButton(icon=_fav_icon(), icon_color=t.accent)
+
+    def _toggle_favorite(_=None):
+        favorites.toggle_items(session.items, title, title)
+        fav_button.icon = _fav_icon()
+        page.update()
+
+    fav_button.on_click = _toggle_favorite
+
+    header = build_top_bar(page, title, back_route=back_route, action=fav_button)
 
     _lbl_progress = ft.Text("", size=13, color=t.text_muted_on_page, font_family=AR_FONT,
                              text_align=ft.TextAlign.CENTER)
@@ -119,6 +138,7 @@ def build(page: ft.Page, app) -> ft.View:
         _lbl_of_target.value = "" if free else f"من {item['count']}"
         left_btn.disabled = session.idx == 0
         right_btn.disabled = session.idx == session.total_items - 1
+        fav_button.icon = _fav_icon()
 
     async def _tap(_=None):
         item = session.current

@@ -183,7 +183,7 @@ def build(page: ft.Page, app) -> ft.View:
     # thing competing for attention on the screen.
     body = ft.ListView(
         [appearance_section, about_section, data_section],
-        spacing=14, padding=ft.Padding(14, 12, 14, 88), expand=True,
+        spacing=14, padding=ft.Padding(14, 12, 14, 24), expand=True,
     )
 
     return ft.View(

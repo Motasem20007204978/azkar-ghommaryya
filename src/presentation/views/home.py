@@ -9,7 +9,7 @@ from core.theme import AR_FONT, image_asset
 from presentation.controls.nav import build_nav_bar, go
 from presentation.controls.cards import PrayerCard, WirdCard, HikmaCard
 
-from data.quick_access import QUICK_ACCESS_BY_ID
+from data.quick_access import build_catalog, catalog_by_id
 
 # Ported from app/presentation/widgets/drawer.py (_MENU_ITEMS).
 _DRAWER_ITEMS = [
@@ -135,6 +135,10 @@ def _quick_card(entry: dict, page: ft.Page, app) -> ft.Control:
             app.pending_awrad = app.content.awrad_by_id[entry["awrad_id"]]
             app.pending_awrad_back = "/home"
             go(page, "/awrad_reader")
+        elif "ahzab_id" in entry:
+            app.pending_hizb = app.content.ahzab_by_id[entry["ahzab_id"]]
+            app.pending_hizb_back = "/home"
+            go(page, "/ahzab_reader")
         else:
             go(page, entry["route"])
 
@@ -148,7 +152,8 @@ def _quick_card(entry: dict, page: ft.Page, app) -> ft.Control:
                     alignment=ft.Alignment.CENTER,
                 ),
                 ft.Text(entry["label"], size=15, weight=ft.FontWeight.BOLD, color=t.text_primary,
-                        font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
+                        font_family=AR_FONT, text_align=ft.TextAlign.CENTER,
+                        max_lines=2, overflow=ft.TextOverflow.ELLIPSIS),
             ],
             spacing=6, horizontal_alignment=ft.CrossAxisAlignment.CENTER,
         ),
@@ -165,8 +170,25 @@ def build(page: ft.Page, app) -> ft.View:
     prayer_card = PrayerCard()
     wird_card = WirdCard(on_navigate=lambda: _open_wird(page, app))
     hikma_card = HikmaCard()
-    lbl_date = ft.Text("", size=18, color=t.accent, font_family=AR_FONT,
-                        text_align=ft.TextAlign.RIGHT)
+    lbl_date = ft.Text("", size=15, weight=ft.FontWeight.BOLD, color=t.accent,
+                        font_family=AR_FONT, text_align=ft.TextAlign.RIGHT)
+    date_badge = ft.Container(
+        content=ft.Row(
+            [
+                ft.Container(
+                    content=ft.Icon(ft.Icons.CALENDAR_MONTH_ROUNDED, color=t.accent, size=18),
+                    width=34, height=34, border_radius=17,
+                    bgcolor=ft.Colors.with_opacity(0.16, t.accent),
+                    alignment=ft.Alignment.CENTER,
+                ),
+                lbl_date,
+            ],
+            spacing=10, alignment=ft.MainAxisAlignment.START,
+        ),
+        padding=ft.Padding(14, 10, 14, 10), border_radius=16,
+        bgcolor=ft.Colors.with_opacity(t.surface_opacity, t.surface),
+        border=ft.Border.all(1, ft.Colors.with_opacity(0.40, t.accent)),
+    )
 
     def _refresh(_=None):
         prayer, _mins = sched.next_prayer()
@@ -187,7 +209,7 @@ def build(page: ft.Page, app) -> ft.View:
 
         wird_card.update(wird_name=_today_wird_item(app)["title"])
 
-        lbl_date.value = f"{sched.today_label()} — {sched.greeting()}"
+        lbl_date.value = sched.today_full_label()
         page.update()
 
     _refresh()
@@ -195,8 +217,9 @@ def build(page: ft.Page, app) -> ft.View:
     def _edit_quick_access(_=None):
         go(page, "/quick_access_editor")
 
-    quick_ids = [i for i in app.quick_access.get_ids() if i in QUICK_ACCESS_BY_ID]
-    quick_entries = [QUICK_ACCESS_BY_ID[i] for i in quick_ids]
+    quick_catalog_by_id = catalog_by_id(build_catalog(app.content))
+    quick_ids = [i for i in app.quick_access.get_ids() if i in quick_catalog_by_id]
+    quick_entries = [quick_catalog_by_id[i] for i in quick_ids]
     quick_rows = [
         ft.Row([_quick_card(entry, page, app) for entry in quick_entries[i:i + 3]], spacing=10)
         for i in range(0, len(quick_entries), 3)
@@ -204,7 +227,7 @@ def build(page: ft.Page, app) -> ft.View:
 
     body = ft.ListView(
         [
-            lbl_date,
+            date_badge,
             prayer_card.control,
             wird_card.control,
             hikma_card.control,
@@ -223,7 +246,7 @@ def build(page: ft.Page, app) -> ft.View:
             ),
             *quick_rows,
         ],
-        spacing=12, padding=ft.Padding(14, 10, 14, 88), expand=True,
+        spacing=12, padding=ft.Padding(14, 10, 14, 24), expand=True,
     )
 
     def _open_menu(_=None):

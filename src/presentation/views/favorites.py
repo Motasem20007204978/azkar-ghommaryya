@@ -31,7 +31,12 @@ def build(page: ft.Page, app) -> ft.View:
                 setattr(app, back_attr, "/favorites")
                 go(page, route)
                 return
-        session = DhikrSession([{"text": item["text"], "count": FREE_COUNT}])
+        # Whole-session favorite (dhikr_reader.py's fav button): reopen with
+        # every sentence and its original repeat count intact, not a
+        # synthetic single free-tally item.
+        stored_items = item.get("items")
+        session = DhikrSession(stored_items) if stored_items else \
+            DhikrSession([{"text": item["text"], "count": FREE_COUNT}])
         app.pending_reader = (session, item.get("label") or "المفضلة", "/favorites")
         go(page, "/reader")
 
@@ -49,6 +54,13 @@ def build(page: ft.Page, app) -> ft.View:
             on_confirm=lambda: _do_remove(item),
         )
 
+    def _preview_text(item: dict) -> str:
+        stored_items = item.get("items")
+        if stored_items:
+            first = stored_items[0]["text"]
+            return f"{first} (+{len(stored_items) - 1})" if len(stored_items) > 1 else first
+        return item["text"]
+
     def _card(item: dict) -> ft.Control:
         return ft.Container(
             content=ft.Row(
@@ -58,7 +70,7 @@ def build(page: ft.Page, app) -> ft.View:
                             ft.Text(item.get("label") or item.get("source") or "مفضلة",
                                     size=13, color=t.accent, weight=ft.FontWeight.BOLD,
                                     font_family=AR_FONT, text_align=ft.TextAlign.RIGHT, rtl=True),
-                            ft.Text(item["text"], size=16, color=t.text_primary, font_family=AR_FONT,
+                            ft.Text(_preview_text(item), size=16, color=t.text_primary, font_family=AR_FONT,
                                     text_align=ft.TextAlign.RIGHT, max_lines=2,
                                     overflow=ft.TextOverflow.ELLIPSIS, rtl=True),
                         ],

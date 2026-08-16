@@ -18,6 +18,12 @@ _GAZA_TZ = ZoneInfo("Asia/Gaza")
 # Awqaf calendar (gazahelal) to within ~1 minute across a full month.
 _GAZA_ADJUSTMENTS = PrayerAdjustments(fajr=0, sunrise=1, dhuhr=-1, asr=0, maghrib=2, isha=-1)
 
+_ARABIC_INDIC_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+_GREGORIAN_MONTHS = [
+    "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+]
+
 
 @dataclass(frozen=True)
 class Prayer:
@@ -105,12 +111,11 @@ class PrayerSchedule:
         day_idx = (datetime.now(_GAZA_TZ).weekday() + 1) % 7  # Mon=0→Sun=0
         return self._content.day_names[day_idx]
 
-    @staticmethod
-    def greeting() -> str:
-        h = datetime.now(_GAZA_TZ).hour
-        if h < 5:   return "ليلة مباركة"
-        if h < 12:  return "صباح النور"
-        if h < 17:  return "نهار مبارك"
-        if h < 20:  return "مساء الخير"
-        return "مساء النور"
+    def today_full_label(self) -> str:
+        """e.g. 'الثلاثاء، ١٦ أغسطس' — weekday + Gregorian day/month, Arabic-
+        Indic digits, no greeting phrase."""
+        today = datetime.now(_GAZA_TZ)
+        day_digits = str(today.day).translate(_ARABIC_INDIC_DIGITS)
+        month = _GREGORIAN_MONTHS[today.month - 1]
+        return f"{self.today_label()}، {day_digits} {month}"
 
