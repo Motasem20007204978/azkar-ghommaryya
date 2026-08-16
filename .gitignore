@@ -12,6 +12,12 @@ wheels/
 # Runtime config (theme, user prefs)
 config.json
 
+# Local scratch copy of the updater's remote config (src/updater/) — the
+# app never reads this file, it's only what you copy into the gist behind
+# UPDATE_CONFIG_URL before each release. Version fields change per release
+# and don't belong in git history.
+*.json
+
 # Stale local build cache (from the removed Buildozer/Kivy packaging)
 .buildozer/
 bin/

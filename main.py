@@ -148,6 +148,8 @@ def main(page: ft.Page):
     app = AppState()
     theme_module.set_active_id(app.theme_repo.get_active_id())
 
+    _update_checked = False
+
     def _rebuild():
         page.views.clear()
         builder = _BUILDERS.get(page.route)
@@ -159,7 +161,17 @@ def main(page: ft.Page):
     app.rebuild = _rebuild
 
     def route_change(_):
+        nonlocal _update_checked
         _rebuild()
+        # Splash always auto-navigates to /home after a fixed delay,
+        # regardless of any open dialog — an AlertDialog shown while still
+        # on /splash gets torn down along with it the moment _rebuild()
+        # replaces the view. So the update dialog only gets a chance to
+        # actually stay on screen once splash is done and the route has
+        # settled past it (checked once, on the first such route change).
+        if not _update_checked and page.route != "/splash":
+            _update_checked = True
+            page.run_task(_check_update)
 
     page.on_route_change = route_change
     page.run_task(page.push_route, "/splash")
@@ -174,6 +186,12 @@ def main(page: ft.Page):
             app.rebuild()
 
     page.run_task(_sync_content)
+
+    async def _check_update():
+        # Lazy: pulls in updater.update_controller (+ httpx, same reasoning
+        # as _sync_content) only once this task actually runs.
+        from updater.update_controller import UpdateController
+        await UpdateController(page).check_and_prompt()
 
 
 if __name__ == "__main__":
