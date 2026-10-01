@@ -52,7 +52,7 @@ def main() -> int:
             [
                 "uv", "run", "flet", "build", target, str(STAGE),
                 "--build-version", version,
-                "--split-per-abi", "--arch", "arm64-v8a",
+                # "--split-per-abi", "--arch", "arm64-v8a",
                 "--no-rich-output",
                 "-o", str(out_dir),
                 *extra_args,

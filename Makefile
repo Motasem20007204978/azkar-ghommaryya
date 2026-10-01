@@ -3,10 +3,10 @@ VERSION := $(shell python -c "import tomllib; print(tomllib.load(open('pyproject
 .PHONY: build-apk build-apk-clean build-aab build-strict apk-inspect apk-verify
 
 build-apk:
-	uv run flet build apk --build-version $(VERSION) --split-per-abi --arch arm64-v8a --no-rich-output
+	uv run flet build apk --build-version $(VERSION) --no-rich-output
 
 build-apk-clean:
-	uv run flet build apk --build-version $(VERSION) --split-per-abi --arch arm64-v8a --clear-cache --no-rich-output
+	uv run flet build apk --build-version $(VERSION) --clear-cache --no-rich-output
 
 build-aab:
 	uv run flet build aab --build-version $(VERSION) --no-rich-output
