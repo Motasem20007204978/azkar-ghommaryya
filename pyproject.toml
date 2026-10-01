@@ -39,7 +39,7 @@ dev = [
 # description/product/organization; those live at [project] / [tool.flet]
 # top level instead).
 [tool.flet]
-product = "أذكار الشاذلية"
+product = "زاد الذاكر"
 org = "com.azkarshazliyya.app"
 artifact = "azkar_shazliyya"
 # Android versionCode — bump alongside [project].version and

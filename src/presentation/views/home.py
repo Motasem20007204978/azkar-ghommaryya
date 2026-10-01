@@ -5,6 +5,7 @@ from datetime import datetime
 import flet as ft
 
 from core import theme
+from core.app_info import APP_NAME
 from core.theme import AR_FONT, image_asset
 from presentation.controls.nav import build_nav_bar, go
 from presentation.controls.cards import PrayerCard, WirdCard, HikmaCard
@@ -65,7 +66,7 @@ def _build_drawer(page: ft.Page) -> ft.NavigationDrawer:
                         ft.Row(
                             [
                                 ft.Icon(ft.Icons.MOSQUE_ROUNDED, color=t.accent, size=28),
-                                ft.Text("أذكار الشاذلية", size=22, weight=ft.FontWeight.BOLD,
+                                ft.Text(APP_NAME, size=22, weight=ft.FontWeight.BOLD,
                                         color=t.accent, font_family=AR_FONT),
                             ],
                             spacing=10,
@@ -256,7 +257,7 @@ def build(page: ft.Page, app) -> ft.View:
         content=ft.Row(
             [
                 ft.Container(width=44),
-                ft.Text("أذكار الشاذلية", size=20, weight=ft.FontWeight.BOLD, color=t.accent,
+                ft.Text(APP_NAME, size=20, weight=ft.FontWeight.BOLD, color=t.accent,
                         font_family=AR_FONT, expand=True, text_align=ft.TextAlign.CENTER),
                 ft.IconButton(icon=ft.Icons.MENU_ROUNDED, icon_color=t.accent, on_click=_open_menu),
             ],

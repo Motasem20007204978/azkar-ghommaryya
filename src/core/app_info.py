@@ -1,6 +1,6 @@
 """Static app identity — shown on the Settings 'about' section."""
 
-APP_NAME = "أذكار الشاذلية"
+APP_NAME = "زاد الذاكر"
 APP_VERSION = "1.0.0"  # keep in sync with pyproject.toml's [project].version
 # Mirrors Android's versionCode: a monotonically increasing int, bumped on
 # every release, used by the updater (src/updater/) to break ties when two

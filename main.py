@@ -1,4 +1,4 @@
-"""أذكار الشاذلية — Flet entry point.
+"""زاد الذاكر — Flet entry point.
 
 Run from the project root:
     uv run python main.py
@@ -23,6 +23,7 @@ from domain.tasbih_stats import TasbihStatsRepository
 from domain.quick_access import QuickAccessRepository
 from domain.theme import ThemeRepository
 from core import theme as theme_module
+from core.app_info import APP_NAME
 from core.theme import ASSETS_DIR
 
 # Every other view/route (and domain.content_sync, which pulls in httpx) is
@@ -136,7 +137,7 @@ def _placeholder(page: ft.Page, route: str) -> ft.View:
 
 
 def main(page: ft.Page):
-    page.title = "أذكار الشاذلية"
+    page.title = APP_NAME
     page.rtl = True
     page.bgcolor = "#123817"
     page.padding = 0
