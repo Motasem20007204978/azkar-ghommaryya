@@ -36,10 +36,10 @@ def build(page: ft.Page, app) -> ft.View:
                     ),
                     ft.Column(
                         [
-                            ft.Text(hizb["title"], size=17, weight=ft.FontWeight.BOLD,
+                            ft.Text(hizb["title"], size=20, weight=ft.FontWeight.BOLD,
                                      color=t.text_primary, font_family=AR_FONT,
                                      text_align=ft.TextAlign.RIGHT, rtl=True),
-                            ft.Text(_preview(hizb), size=13,
+                            ft.Text(_preview(hizb), size=15,
                                     color=ft.Colors.with_opacity(0.60, t.text_primary),
                                     font_family=AR_FONT, text_align=ft.TextAlign.RIGHT,
                                     max_lines=1, overflow=ft.TextOverflow.ELLIPSIS, rtl=True),

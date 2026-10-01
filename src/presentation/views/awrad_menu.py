@@ -28,7 +28,7 @@ def build(page: ft.Page, app) -> ft.View:
                     width=40, height=40, border_radius=20, bgcolor=t.accent,
                     alignment=ft.Alignment.CENTER,
                 ),
-                ft.Text(title, size=17, weight=ft.FontWeight.BOLD,
+                ft.Text(title, size=20, weight=ft.FontWeight.BOLD,
                          color=t.text_primary, font_family=AR_FONT,
                          text_align=ft.TextAlign.RIGHT, expand=True, rtl=True),
                 ft.Icon(ft.Icons.CHEVRON_RIGHT_ROUNDED, color=t.accent, size=20),

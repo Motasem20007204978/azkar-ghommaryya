@@ -17,8 +17,8 @@ def _note_pill(t, note: str) -> ft.Control:
     return ft.Container(
         content=ft.Row(
             [
-                ft.Icon(ft.Icons.SCHEDULE_ROUNDED, color=t.accent_on_page, size=16),
-                ft.Text(note, size=13, color=t.accent_on_page, font_family=AR_FONT,
+                ft.Icon(ft.Icons.SCHEDULE_ROUNDED, color=t.accent_on_page, size=20),
+                ft.Text(note, size=20, color=t.accent_on_page, font_family=AR_FONT,
                          text_align=ft.TextAlign.CENTER),
             ],
             spacing=6, alignment=ft.MainAxisAlignment.CENTER,
@@ -54,7 +54,7 @@ def build(page: ft.Page, app) -> ft.View:
     body_card = ft.Container(
         content=ft.Column(
             [
-                ft.Text(p, size=17, color=t.text_on_page, font_family=AR_FONT,
+                ft.Text(p, size=20, color=t.text_on_page, font_family=AR_FONT,
                          text_align=ft.TextAlign.RIGHT, style=ft.TextStyle(height=1.8))
                 for p in paragraphs
             ],

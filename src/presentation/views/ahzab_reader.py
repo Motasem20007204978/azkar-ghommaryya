@@ -15,7 +15,7 @@ from presentation.controls.nav import build_top_bar, go
 
 def _poem_card(t, hizb: dict) -> ft.Control:
     rows = [
-        ft.Text(hizb["poem_title"], size=15, weight=ft.FontWeight.BOLD, color=t.accent_on_page,
+        ft.Text(hizb["poem_title"], size=20, weight=ft.FontWeight.BOLD, color=t.accent_on_page,
                  font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
         ft.Divider(color=ft.Colors.with_opacity(0.25, t.accent_on_page), height=1),
     ]
@@ -23,10 +23,10 @@ def _poem_card(t, hizb: dict) -> ft.Control:
         rows.append(
             ft.Row(
                 [
-                    ft.Text(sadr, size=15, color=t.text_on_page, font_family=AR_FONT,
+                    ft.Text(sadr, size=20, color=t.text_on_page, font_family=AR_FONT,
                              text_align=ft.TextAlign.RIGHT, expand=True),
                     ft.Container(width=6, height=6, border_radius=3, bgcolor=t.accent_on_page),
-                    ft.Text(ajz, size=15, color=t.text_on_page, font_family=AR_FONT,
+                    ft.Text(ajz, size=20, color=t.text_on_page, font_family=AR_FONT,
                              text_align=ft.TextAlign.RIGHT, expand=True),
                 ],
                 spacing=10, alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
@@ -43,8 +43,8 @@ def _note_pill(t, note: str) -> ft.Control:
     return ft.Container(
         content=ft.Row(
             [
-                ft.Icon(ft.Icons.SCHEDULE_ROUNDED, color=t.accent_on_page, size=16),
-                ft.Text(note, size=13, color=t.accent_on_page, font_family=AR_FONT,
+                ft.Icon(ft.Icons.SCHEDULE_ROUNDED, color=t.accent_on_page, size=20),
+                ft.Text(note, size=20, color=t.accent_on_page, font_family=AR_FONT,
                          text_align=ft.TextAlign.CENTER),
             ],
             spacing=6, alignment=ft.MainAxisAlignment.CENTER,
@@ -80,7 +80,7 @@ def build(page: ft.Page, app) -> ft.View:
     body_card = ft.Container(
         content=ft.Column(
             [
-                ft.Text(p, size=17, color=t.text_on_page, font_family=AR_FONT,
+                ft.Text(p, size=20, color=t.text_on_page, font_family=AR_FONT,
                          text_align=ft.TextAlign.RIGHT, style=ft.TextStyle(height=1.8))
                 for p in paragraphs
             ],
