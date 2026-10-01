@@ -1,12 +1,15 @@
-"""SplashScreen — shown for 3s while the app is "loading" (Flet loads
-instantly, but we keep the same pacing/branding as the Kivy splash)."""
+"""SplashScreen — shown while main.py builds AppState in the background;
+leaves for /home once loading is done and the splash has been visible for at
+least MIN_SPLASH_S (so the branding doesn't just flash on fast devices)."""
 from __future__ import annotations
 import asyncio
 import flet as ft
 
 from core.theme import image_asset
 
-# The splash is fixed brand chrome shown for 3s before any screen (or the
+MIN_SPLASH_S = 1.2
+
+# The splash is fixed brand chrome shown before any screen (or the
 # user's theme choice) has loaded — intentionally not theme-driven.
 _GREEN = "#123817"
 _CREAM = "#F0E0BD"
@@ -15,9 +18,9 @@ _GOLD_SOFT = ft.Colors.with_opacity(0.20, _GOLD)
 _GOLD_DIM = ft.Colors.with_opacity(0.55, _GOLD)
 
 
-def build(page: ft.Page) -> ft.View:
+def build(page: ft.Page, ready: asyncio.Event) -> ft.View:
     async def _go_home():
-        await asyncio.sleep(3)
+        await asyncio.gather(ready.wait(), asyncio.sleep(MIN_SPLASH_S))
         await page.push_route("/home")
 
     page.run_task(_go_home)

@@ -4,6 +4,7 @@ Run from the project root:
     uv run python main.py
 """
 from __future__ import annotations
+import asyncio
 import os
 import sys
 
@@ -95,10 +96,10 @@ class AppState:
         self._build_sessions()
 
 
-# Routes ported so far. Anything else falls back to a "not yet ported"
+# Routes ported so far. "/splash" isn't here: it's built in main() because it
+# needs the "app loaded" event rather than the (not yet built) AppState. Anything else falls back to a "not yet ported"
 # placeholder so navigation never dead-ends during the incremental port.
 _BUILDERS = {
-    "/splash": lambda page, app: splash.build(page),
     "/home": lambda page, app: _view("home").build(page, app),
     "/tasbih": lambda page, app: _view("tasbih").build(page, app),
     "/favorites": lambda page, app: _view("favorites").build(page, app),
@@ -146,36 +147,54 @@ def main(page: ft.Page):
     page.window.width = 380
     page.window.height = 700
 
-    app = AppState()
-    theme_module.set_active_id(app.theme_repo.get_active_id())
+    # AppState (content JSON, sessions, saved progress) is built off the UI
+    # loop *behind* the splash, so the splash paints immediately instead of
+    # after loading. Every non-splash route only runs once `ready` is set.
+    app: AppState | None = None
+    ready = asyncio.Event()
 
     _update_checked = False
 
     def _rebuild():
         page.views.clear()
-        builder = _BUILDERS.get(page.route)
-        page.views.append(
-            builder(page, app) if builder else _placeholder(page, page.route)
-        )
+        if page.route == "/splash":
+            view = splash.build(page, ready)
+        else:
+            builder = _BUILDERS.get(page.route)
+            view = builder(page, app) if builder else _placeholder(page, page.route)
+        page.views.append(view)
         page.update()
-
-    app.rebuild = _rebuild
 
     def route_change(_):
         nonlocal _update_checked
         _rebuild()
-        # Splash always auto-navigates to /home after a fixed delay,
-        # regardless of any open dialog — an AlertDialog shown while still
-        # on /splash gets torn down along with it the moment _rebuild()
-        # replaces the view. So the update dialog only gets a chance to
-        # actually stay on screen once splash is done and the route has
-        # settled past it (checked once, on the first such route change).
+        # Splash auto-navigates to /home once loading is done — an
+        # AlertDialog shown while still on /splash gets torn down along with
+        # it the moment _rebuild() replaces the view. So the update dialog
+        # only gets a chance to actually stay on screen once splash is done
+        # and the route has settled past it (checked once, on the first such
+        # route change).
         if not _update_checked and page.route != "/splash":
             _update_checked = True
             page.run_task(_check_update)
 
     page.on_route_change = route_change
     page.run_task(page.push_route, "/splash")
+
+    async def _load_app():
+        nonlocal app
+        try:
+            app = await asyncio.to_thread(AppState)
+            theme_module.set_active_id(app.theme_repo.get_active_id())
+            app.rebuild = _rebuild
+            # Warm the first screen's import too, so leaving splash is instant.
+            await asyncio.to_thread(_view, "home")
+        finally:
+            # Never strand the user on splash, even if loading failed.
+            ready.set()
+        page.run_task(_sync_content)
+
+    page.run_task(_load_app)
 
     async def _sync_content():
         # Lazy: content_sync pulls in httpx (+ anyio/httpcore/certifi) — no
@@ -185,8 +204,6 @@ def main(page: ft.Page):
         if updated:
             app.reload_content()
             app.rebuild()
-
-    page.run_task(_sync_content)
 
     async def _check_update():
         # Lazy: pulls in updater.update_controller (+ httpx, same reasoning
