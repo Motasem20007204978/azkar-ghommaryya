@@ -25,6 +25,19 @@ AMIRI_BOLD = os.path.join(FONTS_DIR, "Amiri-Bold.ttf")
 
 AR_FONT = "Amiri"
 
+
+class FS:
+    """Type scale for every ft.Text in the app. Amiri renders small for its
+    point size (tall ascenders, low x-height), so the floor is generous —
+    tune readability here rather than per screen. Display numerals (tasbih
+    counters, prayer name) stay as literal sizes at their call sites."""
+    CAPTION = 15   # hints, nav labels, chips, secondary metadata
+    SMALL = 16     # supporting lines, subtitles, buttons in dense rows
+    BODY = 18      # dialog messages, list text, buttons
+    TITLE = 20     # card / list-item titles, dialog titles
+    HEADING = 22   # screen headers, the app name, prominent card titles
+    READING = 22   # long-form reader passages (adiya / ahzab / awrad / dhikr)
+
 # Flet loads fonts via page.fonts = {"name": "path_or_url"}; served as
 # assets, so paths are relative to the assets_dir passed to ft.app().
 FONTS = {

@@ -10,7 +10,7 @@ from __future__ import annotations
 import flet as ft
 
 from core import theme
-from core.theme import AR_FONT
+from core.theme import FS, AR_FONT
 
 
 class PrayerCard:
@@ -20,13 +20,13 @@ class PrayerCard:
         t = theme.active()
         gold_40 = ft.Colors.with_opacity(0.40, t.accent)
 
-        self._lbl_time = ft.Text("", size=15, weight=ft.FontWeight.BOLD,
+        self._lbl_time = ft.Text("", size=FS.SMALL, weight=ft.FontWeight.BOLD,
                                   color=ft.Colors.with_opacity(0.95, ft.Colors.WHITE),
                                   font_family=AR_FONT)
         self._lbl_name = ft.Text("", size=40, weight=ft.FontWeight.BOLD,
                                   color=ft.Colors.WHITE, font_family=AR_FONT,
                                   text_align=ft.TextAlign.CENTER)
-        self._lbl_cd = ft.Text("", size=15, color="#38E080", font_family=AR_FONT,
+        self._lbl_cd = ft.Text("", size=FS.SMALL, color="#38E080", font_family=AR_FONT,
                                 text_align=ft.TextAlign.CENTER)
         # 2 rows × 3 columns: with 6 entries (5 prayers + sunrise), a single
         # row of equal-flex columns leaves too little width per item on a
@@ -39,7 +39,7 @@ class PrayerCard:
                 [
                     ft.Row(
                         [
-                            ft.Text("الصلاة القادمة", size=16,
+                            ft.Text("الصلاة القادمة", size=FS.BODY,
                                     color=ft.Colors.with_opacity(0.45, ft.Colors.WHITE),
                                     font_family=AR_FONT),
                             ft.Container(
@@ -82,10 +82,10 @@ class PrayerCard:
         col = ft.Colors.with_opacity(alpha, ft.Colors.WHITE)
         item = ft.Column(
             [
-                ft.Text(name, size=13, weight=ft.FontWeight.BOLD if active else ft.FontWeight.NORMAL,
+                ft.Text(name, size=FS.CAPTION, weight=ft.FontWeight.BOLD if active else ft.FontWeight.NORMAL,
                         color=col, font_family=AR_FONT, text_align=ft.TextAlign.CENTER,
                         no_wrap=True),
-                ft.Text(time, size=13, weight=ft.FontWeight.BOLD if active else ft.FontWeight.NORMAL,
+                ft.Text(time, size=FS.CAPTION, weight=ft.FontWeight.BOLD if active else ft.FontWeight.NORMAL,
                         color=col, font_family=AR_FONT, text_align=ft.TextAlign.CENTER,
                         no_wrap=True),
             ],
@@ -106,14 +106,14 @@ class WirdCard:
         gold_40 = ft.Colors.with_opacity(0.40, t.accent)
 
         self._nav_cb = on_navigate
-        self._lbl = ft.Text("", size=20, weight=ft.FontWeight.BOLD,
+        self._lbl = ft.Text("", size=FS.HEADING, weight=ft.FontWeight.BOLD,
                              color=ft.Colors.WHITE, font_family=AR_FONT, expand=True,
                              text_align=ft.TextAlign.RIGHT)
 
         self.control = ft.Container(
             content=ft.Column(
                 [
-                    ft.Row([ft.Text("ورد اليوم", size=16,
+                    ft.Row([ft.Text("ورد اليوم", size=FS.BODY,
                                     color=ft.Colors.with_opacity(0.50, ft.Colors.WHITE),
                                     font_family=AR_FONT)],
                            alignment=ft.MainAxisAlignment.START),
@@ -152,9 +152,9 @@ class HikmaCard:
         t = theme.active()
         gold_40 = ft.Colors.with_opacity(0.40, t.accent)
 
-        self._lbl_text = ft.Text("", size=16, color=t.text_primary, font_family=AR_FONT,
+        self._lbl_text = ft.Text("", size=FS.BODY, color=t.text_primary, font_family=AR_FONT,
                                   text_align=ft.TextAlign.RIGHT)
-        self._lbl_src = ft.Text("", size=14, color=t.text_secondary, font_family=AR_FONT,
+        self._lbl_src = ft.Text("", size=FS.SMALL, color=t.text_secondary, font_family=AR_FONT,
                                  text_align=ft.TextAlign.LEFT)
 
         self.control = ft.Container(
@@ -163,7 +163,7 @@ class HikmaCard:
                     ft.Row(
                         [
                             ft.Container(width=3, height=20, bgcolor=t.accent),
-                            ft.Text("حكمة اليوم", size=16, weight=ft.FontWeight.BOLD,
+                            ft.Text("حكمة اليوم", size=FS.BODY, weight=ft.FontWeight.BOLD,
                                     color=t.accent, font_family=AR_FONT),
                         ],
                         alignment=ft.MainAxisAlignment.START, spacing=8,

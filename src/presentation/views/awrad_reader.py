@@ -9,7 +9,7 @@ from __future__ import annotations
 import flet as ft
 
 from core import theme
-from core.theme import AR_FONT
+from core.theme import FS, AR_FONT
 from presentation.controls.nav import build_top_bar, go
 
 
@@ -18,7 +18,7 @@ def _note_pill(t, note: str) -> ft.Control:
         content=ft.Row(
             [
                 ft.Icon(ft.Icons.SCHEDULE_ROUNDED, color=t.accent_on_page, size=20),
-                ft.Text(note, size=20, color=t.accent_on_page, font_family=AR_FONT,
+                ft.Text(note, size=FS.TITLE, color=t.accent_on_page, font_family=AR_FONT,
                          text_align=ft.TextAlign.CENTER),
             ],
             spacing=6, alignment=ft.MainAxisAlignment.CENTER,
@@ -54,7 +54,7 @@ def build(page: ft.Page, app) -> ft.View:
     body_card = ft.Container(
         content=ft.Column(
             [
-                ft.Text(p, size=20, color=t.text_on_page, font_family=AR_FONT,
+                ft.Text(p, size=FS.READING, color=t.text_on_page, font_family=AR_FONT,
                          text_align=ft.TextAlign.RIGHT, style=ft.TextStyle(height=1.8))
                 for p in paragraphs
             ],

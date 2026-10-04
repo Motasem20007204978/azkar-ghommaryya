@@ -3,7 +3,7 @@ from __future__ import annotations
 import flet as ft
 
 from core import theme
-from core.theme import AR_FONT
+from core.theme import FS, AR_FONT
 from data.quick_access import build_catalog
 from presentation.controls.nav import build_top_bar, go
 
@@ -27,7 +27,7 @@ def build(page: ft.Page, app) -> ft.View:
         content=ft.Row(
             [
                 ft.Icon(ft.Icons.CHECKLIST_ROUNDED, color=t.accent, size=17),
-                ft.Text("", size=14, color=t.accent, weight=ft.FontWeight.BOLD, font_family=AR_FONT),
+                ft.Text("", size=FS.SMALL, color=t.accent, weight=ft.FontWeight.BOLD, font_family=AR_FONT),
             ],
             spacing=6, alignment=ft.MainAxisAlignment.CENTER, tight=True,
         ),
@@ -51,7 +51,7 @@ def build(page: ft.Page, app) -> ft.View:
             alignment=ft.Alignment.CENTER, border=ft.Border.all(1.4, t.page_bg),
             visible=False,
         )
-        label_ctrl = ft.Text(entry["label"].replace("\n", " "), size=13, weight=ft.FontWeight.BOLD,
+        label_ctrl = ft.Text(entry["label"].replace("\n", " "), size=FS.CAPTION, weight=ft.FontWeight.BOLD,
                               font_family=AR_FONT, text_align=ft.TextAlign.CENTER)
         badge_stack = ft.Stack(
             [icon_badge, ft.Container(content=check_ctrl, top=-2, left=-2)],
@@ -144,7 +144,7 @@ def build(page: ft.Page, app) -> ft.View:
         content=ft.Row(
             [
                 ft.Icon(ft.Icons.CHECK_CIRCLE_ROUNDED, color=t.page_bg, size=20),
-                ft.Text("حفظ", size=18, weight=ft.FontWeight.BOLD, color=t.page_bg, font_family=AR_FONT),
+                ft.Text("حفظ", size=FS.TITLE, weight=ft.FontWeight.BOLD, color=t.page_bg, font_family=AR_FONT),
             ],
             spacing=8, alignment=ft.MainAxisAlignment.CENTER, tight=True,
         ),
@@ -162,7 +162,7 @@ def build(page: ft.Page, app) -> ft.View:
                 # text_secondary — text_muted_on_page pairs with page_bg/
                 # panel_card instead and reads low-contrast against surface
                 # in themes like "classic" (muted brown-tan on dark green).
-                ft.Text("اختر حتى ٦ عناصر لعرضها في الوصول السريع بالرئيسية", size=13,
+                ft.Text("اختر حتى ٦ عناصر لعرضها في الوصول السريع بالرئيسية", size=FS.CAPTION,
                         color=t.text_secondary, font_family=AR_FONT,
                         text_align=ft.TextAlign.RIGHT, expand=True),
             ],

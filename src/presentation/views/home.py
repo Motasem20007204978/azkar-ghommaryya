@@ -6,7 +6,7 @@ import flet as ft
 
 from core import theme
 from core.app_info import APP_NAME
-from core.theme import AR_FONT, image_asset
+from core.theme import FS, AR_FONT, image_asset
 from presentation.controls.nav import build_nav_bar, go
 from presentation.controls.cards import PrayerCard, WirdCard, HikmaCard
 
@@ -66,7 +66,7 @@ def _build_drawer(page: ft.Page) -> ft.NavigationDrawer:
                         ft.Row(
                             [
                                 ft.Icon(ft.Icons.MOSQUE_ROUNDED, color=t.accent, size=28),
-                                ft.Text(APP_NAME, size=22, weight=ft.FontWeight.BOLD,
+                                ft.Text(APP_NAME, size=FS.HEADING, weight=ft.FontWeight.BOLD,
                                         color=t.accent, font_family=AR_FONT),
                             ],
                             spacing=10,
@@ -76,7 +76,7 @@ def _build_drawer(page: ft.Page) -> ft.NavigationDrawer:
                     ],
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 ),
-                ft.Text("اختر قسمًا للانتقال إليه", size=13,
+                ft.Text("اختر قسمًا للانتقال إليه", size=FS.CAPTION,
                         color=ft.Colors.with_opacity(0.60, t.text_primary), font_family=AR_FONT),
             ],
             spacing=8,
@@ -98,7 +98,7 @@ def _build_drawer(page: ft.Page) -> ft.NavigationDrawer:
             items.append(
                 ft.NavigationDrawerDestination(
                     icon=ft.Icon(icon, color=t.accent, size=25),
-                    label=ft.Text(label, size=19, weight=ft.FontWeight.BOLD, color=t.text_primary,
+                    label=ft.Text(label, size=FS.TITLE, weight=ft.FontWeight.BOLD, color=t.text_primary,
                                   font_family=AR_FONT, text_align=ft.TextAlign.RIGHT),
                 )
             )
@@ -152,7 +152,7 @@ def _quick_card(entry: dict, page: ft.Page, app) -> ft.Control:
                     bgcolor=ft.Colors.with_opacity(0.16, t.accent),
                     alignment=ft.Alignment.CENTER,
                 ),
-                ft.Text(entry["label"], size=15, weight=ft.FontWeight.BOLD, color=t.text_primary,
+                ft.Text(entry["label"], size=FS.SMALL, weight=ft.FontWeight.BOLD, color=t.text_primary,
                         font_family=AR_FONT, text_align=ft.TextAlign.CENTER,
                         max_lines=2, overflow=ft.TextOverflow.ELLIPSIS),
             ],
@@ -171,7 +171,7 @@ def build(page: ft.Page, app) -> ft.View:
     prayer_card = PrayerCard()
     wird_card = WirdCard(on_navigate=lambda: _open_wird(page, app))
     hikma_card = HikmaCard()
-    lbl_date = ft.Text("", size=15, weight=ft.FontWeight.BOLD, color=t.accent,
+    lbl_date = ft.Text("", size=FS.SMALL, weight=ft.FontWeight.BOLD, color=t.accent,
                         font_family=AR_FONT, text_align=ft.TextAlign.RIGHT)
     date_badge = ft.Container(
         content=ft.Row(
@@ -236,7 +236,7 @@ def build(page: ft.Page, app) -> ft.View:
                 [
                     ft.Container(expand=True, height=1,
                                  bgcolor=ft.Colors.with_opacity(0.30, t.accent)),
-                    ft.Text("وصول سريع", size=15, weight=ft.FontWeight.BOLD,
+                    ft.Text("وصول سريع", size=FS.SMALL, weight=ft.FontWeight.BOLD,
                             color=t.accent, font_family=AR_FONT),
                     ft.IconButton(icon=ft.Icons.EDIT_OUTLINED, icon_color=t.accent, icon_size=17,
                                   tooltip="تعديل الوصول السريع", on_click=_edit_quick_access),
@@ -257,7 +257,7 @@ def build(page: ft.Page, app) -> ft.View:
         content=ft.Row(
             [
                 ft.Container(width=44),
-                ft.Text(APP_NAME, size=20, weight=ft.FontWeight.BOLD, color=t.accent,
+                ft.Text(APP_NAME, size=FS.HEADING, weight=ft.FontWeight.BOLD, color=t.accent,
                         font_family=AR_FONT, expand=True, text_align=ft.TextAlign.CENTER),
                 ft.IconButton(icon=ft.Icons.MENU_ROUNDED, icon_color=t.accent, on_click=_open_menu),
             ],

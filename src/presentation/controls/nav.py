@@ -3,7 +3,7 @@ from __future__ import annotations
 import flet as ft
 
 from core import theme
-from core.theme import AR_FONT
+from core.theme import FS, AR_FONT
 
 # Reading order (RTL): rightmost tab first. The page is set rtl=True in
 # main.py, so a Row built in this natural order mirrors automatically —
@@ -28,7 +28,7 @@ def _nav_item(page: ft.Page, icon, label: str, route: str, active: bool) -> ft.C
         content=ft.Column(
             [
                 ft.Icon(icon, color=color, size=22),
-                ft.Text(label, color=color, size=13,
+                ft.Text(label, color=color, size=FS.CAPTION,
                         weight=ft.FontWeight.BOLD if active else ft.FontWeight.NORMAL,
                         font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
             ],
@@ -90,7 +90,7 @@ def build_top_bar(page: ft.Page, title: str, back_route: str | None = None,
         content=ft.Row(
             [
                 primary,
-                ft.Text(title, size=20, weight=ft.FontWeight.BOLD, color=t.accent,
+                ft.Text(title, size=FS.HEADING, weight=ft.FontWeight.BOLD, color=t.accent,
                         font_family=AR_FONT, expand=True, text_align=ft.TextAlign.CENTER),
                 secondary,
             ],

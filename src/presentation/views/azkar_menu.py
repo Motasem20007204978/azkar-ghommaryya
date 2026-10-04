@@ -6,7 +6,7 @@ from __future__ import annotations
 import flet as ft
 
 from core import theme
-from core.theme import AR_FONT
+from core.theme import FS, AR_FONT
 from presentation.controls.nav import build_top_bar, go
 
 _ITEMS = [
@@ -35,7 +35,7 @@ def build(page: ft.Page, app) -> ft.View:
                     width=40, height=40, border_radius=20, bgcolor=t.accent,
                     alignment=ft.Alignment.CENTER,
                 ),
-                ft.Text(title, size=17, weight=ft.FontWeight.BOLD,
+                ft.Text(title, size=FS.BODY, weight=ft.FontWeight.BOLD,
                          color=t.text_primary, font_family=AR_FONT,
                          text_align=ft.TextAlign.RIGHT, expand=True, rtl=True),
                 ft.Icon(ft.Icons.CHEVRON_RIGHT_ROUNDED, color=t.accent, size=20),

@@ -12,7 +12,7 @@ import asyncio
 import flet as ft
 
 from core import theme
-from core.theme import AR_FONT
+from core.theme import FS, AR_FONT
 from presentation.controls.nav import build_nav_bar, build_top_bar, go
 
 _DHIKR = [
@@ -47,7 +47,7 @@ def build(page: ft.Page, app) -> ft.View:
     )
 
     # ── Dhikr card ────────────────────────────────────────────────────
-    _lbl_dhikr = ft.Text(_DHIKR[0], size=19, weight=ft.FontWeight.BOLD,
+    _lbl_dhikr = ft.Text(_DHIKR[0], size=FS.TITLE, weight=ft.FontWeight.BOLD,
                           color=t.text_on_page, font_family=AR_FONT,
                           text_align=ft.TextAlign.RIGHT)
 
@@ -64,7 +64,7 @@ def build(page: ft.Page, app) -> ft.View:
                         ft.Row(
                             [
                                 ft.Icon(ft.Icons.AUTO_AWESOME, color=t.accent_on_page, size=12),
-                                ft.Text("الذكر الحالي", size=11, color=t.text_muted_on_page,
+                                ft.Text("الذكر الحالي", size=FS.CAPTION, color=t.text_muted_on_page,
                                         font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
                             ],
                             spacing=4, alignment=ft.MainAxisAlignment.CENTER,
@@ -96,7 +96,7 @@ def build(page: ft.Page, app) -> ft.View:
 
     def _make_pill(value: int, label: str) -> ft.Container:
         c = ft.Container(
-            content=ft.Text(label, size=16, weight=ft.FontWeight.BOLD,
+            content=ft.Text(label, size=FS.BODY, weight=ft.FontWeight.BOLD,
                              font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
             expand=1, height=46, border_radius=18, alignment=ft.Alignment.CENTER,
             ink=True, on_click=lambda _, v=value: _select_target(v),
@@ -110,11 +110,11 @@ def build(page: ft.Page, app) -> ft.View:
     # ── Ring + counter (responsive: sized from the current page width) ──
     _ring = ft.ProgressRing(value=0.0, width=230, height=230, stroke_width=10,
                              color=t.accent_on_page, bgcolor=t.border_on_page)
-    _lbl_cycle = ft.Text("", size=13, color=t.text_secondary, font_family=AR_FONT,
+    _lbl_cycle = ft.Text("", size=FS.CAPTION, color=t.text_secondary, font_family=AR_FONT,
                           text_align=ft.TextAlign.CENTER)
     _lbl_count = ft.Text("٠", size=40, weight=ft.FontWeight.BOLD, color=t.text_primary,
                           font_family=AR_FONT, text_align=ft.TextAlign.CENTER)
-    _lbl_of_target = ft.Text("", size=13, color=t.text_secondary, font_family=AR_FONT,
+    _lbl_of_target = ft.Text("", size=FS.CAPTION, color=t.text_secondary, font_family=AR_FONT,
                               text_align=ft.TextAlign.CENTER)
 
     _center = ft.Container(
@@ -221,14 +221,14 @@ def build(page: ft.Page, app) -> ft.View:
 
     # ── Tap hint ────────────────────────────────────────────────────────
     tap_hint = ft.Text(
-        "اضغط على الدائرة للعدّ", size=13, color=t.text_muted_on_page,
+        "اضغط على الدائرة للعدّ", size=FS.CAPTION, color=t.text_muted_on_page,
         font_family=AR_FONT, text_align=ft.TextAlign.CENTER,
     )
 
     # ── Bottom stats ──────────────────────────────────────────────────
-    _lbl_best = ft.Text(f"أفضل يوم: {stats.best_day_total}", size=12, color=t.text_muted_on_page,
+    _lbl_best = ft.Text(f"أفضل يوم: {stats.best_day_total}", size=FS.CAPTION, color=t.text_muted_on_page,
                          font_family=AR_FONT, text_align=ft.TextAlign.LEFT)
-    _lbl_today = ft.Text(f"إجمالي اليوم: {stats.today_total}", size=12, color=t.text_muted_on_page,
+    _lbl_today = ft.Text(f"إجمالي اليوم: {stats.today_total}", size=FS.CAPTION, color=t.text_muted_on_page,
                           font_family=AR_FONT, text_align=ft.TextAlign.RIGHT)
     stats_row = ft.Row([_lbl_best, _lbl_today], alignment=ft.MainAxisAlignment.SPACE_BETWEEN)
 
@@ -248,7 +248,7 @@ def build(page: ft.Page, app) -> ft.View:
         bgcolor=t.panel_card,
         shape=ft.RoundedRectangleBorder(radius=18),
         icon=ft.Icon(ft.Icons.REFRESH_ROUNDED, color=t.accent_on_page, size=30),
-        content=ft.Text("إعادة تعيين العدّ الحالي إلى صفر؟", size=16, weight=ft.FontWeight.BOLD,
+        content=ft.Text("إعادة تعيين العدّ الحالي إلى صفر؟", size=FS.BODY, weight=ft.FontWeight.BOLD,
                          color=t.text_on_page, font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
         actions=[
             ft.TextButton(
@@ -287,7 +287,7 @@ def build(page: ft.Page, app) -> ft.View:
                             ft.Icons.CHECK_CIRCLE_ROUNDED if selected else ft.Icons.CIRCLE_OUTLINED,
                             color=t.accent_on_page if selected else t.border_on_page, size=20,
                         ),
-                        ft.Text(phrase, size=17,
+                        ft.Text(phrase, size=FS.BODY,
                                 weight=ft.FontWeight.BOLD if selected else ft.FontWeight.NORMAL,
                                 color=t.text_on_page, font_family=AR_FONT,
                                 text_align=ft.TextAlign.RIGHT, expand=True),
@@ -305,7 +305,7 @@ def build(page: ft.Page, app) -> ft.View:
             modal=False,
             bgcolor=t.panel_card,
             shape=ft.RoundedRectangleBorder(radius=20),
-            title=ft.Text("اختر الذِّكر", size=18, weight=ft.FontWeight.BOLD,
+            title=ft.Text("اختر الذِّكر", size=FS.TITLE, weight=ft.FontWeight.BOLD,
                           color=t.text_on_page, font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
             title_padding=ft.Padding(24, 22, 24, 6),
             content_padding=ft.Padding(18, 6, 18, 10),

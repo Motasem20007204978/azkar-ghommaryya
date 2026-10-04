@@ -3,7 +3,7 @@ from __future__ import annotations
 import flet as ft
 
 from core import theme
-from core.theme import THEMES, AR_FONT
+from core.theme import FS, THEMES, AR_FONT
 from core.app_info import APP_NAME, APP_VERSION, APP_TAGLINE
 from presentation.controls.nav import build_nav_bar, build_top_bar
 from presentation.controls.dialogs import confirm_dialog
@@ -16,7 +16,7 @@ def _section(t, title: str, children: list[ft.Control]) -> ft.Control:
                 ft.Row(
                     [
                         ft.Container(width=3, height=20, bgcolor=t.accent),
-                        ft.Text(title, size=16, weight=ft.FontWeight.BOLD, color=t.accent,
+                        ft.Text(title, size=FS.BODY, weight=ft.FontWeight.BOLD, color=t.accent,
                                 font_family=AR_FONT),
                     ],
                     alignment=ft.MainAxisAlignment.START, spacing=8,
@@ -44,7 +44,7 @@ def _theme_swatch(t, entry, selected: bool, on_click) -> ft.Control:
                     content=ft.Icon(ft.Icons.CHECK_ROUNDED, color=entry.text_primary, size=20)
                     if selected else None,
                 ),
-                ft.Text(entry.label, size=12, color=t.text_primary if selected else t.text_secondary,
+                ft.Text(entry.label, size=FS.CAPTION, color=t.text_primary if selected else t.text_secondary,
                         font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
             ],
             spacing=6, horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -58,7 +58,7 @@ def _row(t, icon, label: str, on_click=None) -> ft.Control:
         content=ft.Row(
             [
                 ft.Icon(icon, color=t.accent, size=20),
-                ft.Text(label, size=15, color=t.text_primary, font_family=AR_FONT, expand=True,
+                ft.Text(label, size=FS.SMALL, color=t.text_primary, font_family=AR_FONT, expand=True,
                         text_align=ft.TextAlign.RIGHT),
             ],
             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
@@ -93,7 +93,7 @@ def build(page: ft.Page, app) -> ft.View:
         )
 
     appearance_section = _section(t, "المظهر", [
-        ft.Text("اختر المظهر الذي يناسبك، يتم تطبيقه فورًا", size=13, color=t.text_secondary,
+        ft.Text("اختر المظهر الذي يناسبك، يتم تطبيقه فورًا", size=FS.CAPTION, color=t.text_secondary,
                 font_family=AR_FONT, text_align=ft.TextAlign.RIGHT),
         ft.Row(
             [
@@ -136,10 +136,10 @@ def build(page: ft.Page, app) -> ft.View:
                         _icon_glow,
                         ft.Row(
                             [
-                                ft.Text(APP_NAME, size=19, weight=ft.FontWeight.BOLD,
+                                ft.Text(APP_NAME, size=FS.TITLE, weight=ft.FontWeight.BOLD,
                                         color=t.text_primary, font_family=AR_FONT),
                                 ft.Container(
-                                    content=ft.Text(f"الإصدار {APP_VERSION}", size=11,
+                                    content=ft.Text(f"الإصدار {APP_VERSION}", size=FS.CAPTION,
                                                      weight=ft.FontWeight.BOLD, color=t.accent,
                                                      font_family=AR_FONT),
                                     padding=ft.Padding(10, 2, 10, 2), border_radius=20,
@@ -148,7 +148,7 @@ def build(page: ft.Page, app) -> ft.View:
                             ],
                             spacing=8, alignment=ft.MainAxisAlignment.CENTER,
                         ),
-                        ft.Text(APP_TAGLINE, size=13, color=t.text_secondary, font_family=AR_FONT,
+                        ft.Text(APP_TAGLINE, size=FS.CAPTION, color=t.text_secondary, font_family=AR_FONT,
                                 text_align=ft.TextAlign.CENTER),
                     ],
                     spacing=8, horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -159,7 +159,7 @@ def build(page: ft.Page, app) -> ft.View:
                         [
                             ft.Icon(ft.Icons.FORMAT_QUOTE_ROUNDED, size=22,
                                     color=ft.Colors.with_opacity(0.55, t.accent)),
-                            ft.Text("أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", size=15,
+                            ft.Text("أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", size=FS.SMALL,
                                     weight=ft.FontWeight.BOLD, color=t.text_primary,
                                     font_family=AR_FONT, text_align=ft.TextAlign.RIGHT,
                                     expand=True),

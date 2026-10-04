@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import flet as ft
 
-from core.theme import image_asset
+from core.theme import FS, image_asset
 
 MIN_SPLASH_S = 1.2
 
@@ -53,7 +53,7 @@ def build(page: ft.Page, ready: asyncio.Event) -> ft.View:
             ),
             ft.Container(
                 content=ft.Text("أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
-                                 size=18, color=_CREAM, text_align=ft.TextAlign.CENTER),
+                                 size=FS.TITLE, color=_CREAM, text_align=ft.TextAlign.CENTER),
                 alignment=ft.Alignment.BOTTOM_CENTER, padding=ft.Padding(0, 0, 0, 40),
                 expand=True,
             ),

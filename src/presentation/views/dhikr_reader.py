@@ -13,7 +13,7 @@ import asyncio
 import flet as ft
 
 from core import theme
-from core.theme import AR_FONT
+from core.theme import FS, AR_FONT
 from domain.dhikr import DhikrSession
 from presentation.controls.nav import build_top_bar, go
 
@@ -50,9 +50,9 @@ def build(page: ft.Page, app) -> ft.View:
 
     header = build_top_bar(page, title, back_route=back_route, action=fav_button)
 
-    _lbl_progress = ft.Text("", size=13, color=t.text_muted_on_page, font_family=AR_FONT,
+    _lbl_progress = ft.Text("", size=FS.CAPTION, color=t.text_muted_on_page, font_family=AR_FONT,
                              text_align=ft.TextAlign.CENTER)
-    _lbl_text = ft.Text("", size=20, weight=ft.FontWeight.BOLD, color=t.text_on_page,
+    _lbl_text = ft.Text("", size=FS.READING, weight=ft.FontWeight.BOLD, color=t.text_on_page,
                          font_family=AR_FONT, text_align=ft.TextAlign.CENTER)
 
     text_card = ft.Container(
@@ -66,7 +66,7 @@ def build(page: ft.Page, app) -> ft.View:
                              color=t.accent_on_page, bgcolor=t.border_on_page)
     _lbl_count = ft.Text("٠", size=38, weight=ft.FontWeight.BOLD, color=t.text_primary,
                           font_family=AR_FONT, text_align=ft.TextAlign.CENTER)
-    _lbl_of_target = ft.Text("", size=13, color=t.text_secondary, font_family=AR_FONT,
+    _lbl_of_target = ft.Text("", size=FS.CAPTION, color=t.text_secondary, font_family=AR_FONT,
                               text_align=ft.TextAlign.CENTER)
     _center = ft.Container(
         width=144, height=144, border_radius=72, bgcolor=t.surface,
@@ -120,7 +120,7 @@ def build(page: ft.Page, app) -> ft.View:
             bgcolor=t.page_bg,
             shape=ft.RoundedRectangleBorder(radius=18),
             icon=ft.Icon(ft.Icons.CHECK_CIRCLE_ROUNDED, color=t.accent_on_page, size=32),
-            content=ft.Text("تم الانتهاء من هذا الورد، تقبّل الله منكم", size=16,
+            content=ft.Text("تم الانتهاء من هذا الورد، تقبّل الله منكم", size=FS.BODY,
                              weight=ft.FontWeight.BOLD, color=t.text_on_page, font_family=AR_FONT,
                              text_align=ft.TextAlign.CENTER),
             actions=[ft.TextButton("رجوع", on_click=lambda _: (page.pop_dialog(), go(page, back_route)))],
@@ -193,7 +193,7 @@ def build(page: ft.Page, app) -> ft.View:
             text_card,
             ft.Container(content=ring_area, alignment=ft.Alignment.CENTER, expand=True),
             nav_row,
-            ft.Text("اضغط داخل الدائرة للعدّ", size=13, color=t.text_muted_on_page, font_family=AR_FONT,
+            ft.Text("اضغط داخل الدائرة للعدّ", size=FS.CAPTION, color=t.text_muted_on_page, font_family=AR_FONT,
                     text_align=ft.TextAlign.CENTER),
         ],
         spacing=16, expand=True, scroll=ft.ScrollMode.AUTO,

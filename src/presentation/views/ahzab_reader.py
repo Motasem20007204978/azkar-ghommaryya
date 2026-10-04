@@ -9,31 +9,36 @@ from __future__ import annotations
 import flet as ft
 
 from core import theme
-from core.theme import AR_FONT
+from core.theme import FS, AR_FONT
 from presentation.controls.nav import build_top_bar, go
 
 
 def _poem_card(t, hizb: dict) -> ft.Control:
     rows = [
-        ft.Text(hizb["poem_title"], size=20, weight=ft.FontWeight.BOLD, color=t.accent_on_page,
+        ft.Text(hizb["poem_title"], size=FS.READING, weight=ft.FontWeight.BOLD, color=t.accent_on_page,
                  font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
         ft.Divider(color=ft.Colors.with_opacity(0.25, t.accent_on_page), height=1),
     ]
-    for sadr, ajz in hizb["poem"]:
+    # Hemistichs are stacked (sadr flush right, ajz flush left) rather than
+    # side by side: at reading size two columns on a phone wrap each half
+    # onto two lines and break the verse.
+    for i, (sadr, ajz) in enumerate(hizb["poem"]):
+        if i:
+            rows.append(ft.Container(width=6, height=6, border_radius=3,
+                                     bgcolor=ft.Colors.with_opacity(0.6, t.accent_on_page)))
         rows.append(
-            ft.Row(
+            ft.Column(
                 [
-                    ft.Text(sadr, size=20, color=t.text_on_page, font_family=AR_FONT,
-                             text_align=ft.TextAlign.RIGHT, expand=True),
-                    ft.Container(width=6, height=6, border_radius=3, bgcolor=t.accent_on_page),
-                    ft.Text(ajz, size=20, color=t.text_on_page, font_family=AR_FONT,
-                             text_align=ft.TextAlign.RIGHT, expand=True),
+                    ft.Text(sadr, size=FS.READING, color=t.text_on_page, font_family=AR_FONT,
+                            text_align=ft.TextAlign.RIGHT, rtl=True),
+                    ft.Text(ajz, size=FS.READING, color=t.text_on_page, font_family=AR_FONT,
+                            text_align=ft.TextAlign.LEFT, rtl=True),
                 ],
-                spacing=10, alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                spacing=6, horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
             )
         )
     return ft.Container(
-        content=ft.Column(rows, spacing=10),
+        content=ft.Column(rows, spacing=8, horizontal_alignment=ft.CrossAxisAlignment.CENTER),
         padding=ft.Padding(18, 16, 18, 16), border_radius=18,
         bgcolor=t.panel_card, border=ft.Border.all(1, t.border_on_page),
     )
@@ -44,7 +49,7 @@ def _note_pill(t, note: str) -> ft.Control:
         content=ft.Row(
             [
                 ft.Icon(ft.Icons.SCHEDULE_ROUNDED, color=t.accent_on_page, size=20),
-                ft.Text(note, size=20, color=t.accent_on_page, font_family=AR_FONT,
+                ft.Text(note, size=FS.TITLE, color=t.accent_on_page, font_family=AR_FONT,
                          text_align=ft.TextAlign.CENTER),
             ],
             spacing=6, alignment=ft.MainAxisAlignment.CENTER,
@@ -80,7 +85,7 @@ def build(page: ft.Page, app) -> ft.View:
     body_card = ft.Container(
         content=ft.Column(
             [
-                ft.Text(p, size=20, color=t.text_on_page, font_family=AR_FONT,
+                ft.Text(p, size=FS.READING, color=t.text_on_page, font_family=AR_FONT,
                          text_align=ft.TextAlign.RIGHT, style=ft.TextStyle(height=1.8))
                 for p in paragraphs
             ],

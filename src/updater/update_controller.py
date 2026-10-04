@@ -15,7 +15,7 @@ import asyncio
 import flet as ft
 
 from core import theme
-from core.theme import AR_FONT
+from core.theme import FS, AR_FONT
 from updater._version_checker import ReleaseMetadata, VersionChecker
 
 # Fill in after creating the gist: raw URL with no commit SHA (same
@@ -60,8 +60,8 @@ class UpdateController:
             return ft.Container(
                 content=ft.Column(
                     [
-                        ft.Text(label, size=13, color=t.text_muted_on_page, font_family=AR_FONT),
-                        ft.Text(version, size=18, weight=ft.FontWeight.BOLD,
+                        ft.Text(label, size=FS.CAPTION, color=t.text_muted_on_page, font_family=AR_FONT),
+                        ft.Text(version, size=FS.TITLE, weight=ft.FontWeight.BOLD,
                                 color=tint if highlight else t.text_on_page,
                                 font_family=AR_FONT, rtl=False),
                     ],
@@ -81,7 +81,7 @@ class UpdateController:
                 border=ft.Border.all(1, ft.Colors.with_opacity(0.30, tint)),
                 alignment=ft.Alignment.CENTER,
             ),
-            ft.Text("تحديث جديد متاح", size=21, weight=ft.FontWeight.BOLD,
+            ft.Text("تحديث جديد متاح", size=FS.HEADING, weight=ft.FontWeight.BOLD,
                     color=t.text_on_page, font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
             # page.rtl lays this out right-to-left (current on the right);
             # ARROW_FORWARD is mirrored under RTL so it points at the new one.
@@ -96,20 +96,20 @@ class UpdateController:
         ]
         if meta.release_notes:
             content.append(
-                ft.Text(meta.release_notes, size=16, color=t.text_on_page, font_family=AR_FONT,
+                ft.Text(meta.release_notes, size=FS.BODY, color=t.text_on_page, font_family=AR_FONT,
                         text_align=ft.TextAlign.CENTER, style=ft.TextStyle(height=1.6))
             )
         content.append(
             ft.Text(
                 "سيتم فتح رابط التحميل في المتصفح. بعد التحميل، افتح الملف "
                 "من قائمة التنزيلات لتثبيته يدويًا.",
-                size=14, color=t.text_muted_on_page, font_family=AR_FONT,
+                size=FS.SMALL, color=t.text_muted_on_page, font_family=AR_FONT,
                 text_align=ft.TextAlign.CENTER, style=ft.TextStyle(height=1.5),
             )
         )
 
         update_btn = ft.TextButton(
-            content=ft.Text("تحديث", font_family=AR_FONT, size=16,
+            content=ft.Text("تحديث", font_family=AR_FONT, size=FS.BODY,
                              color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD),
             on_click=lambda e: self._page.run_task(self._open_drive, meta),
             style=ft.ButtonStyle(
@@ -130,7 +130,7 @@ class UpdateController:
             actions.append(update_btn)
             actions.append(
                 ft.TextButton(
-                    content=ft.Text("لاحقاً", font_family=AR_FONT, size=16,
+                    content=ft.Text("لاحقاً", font_family=AR_FONT, size=FS.BODY,
                                      color=t.text_on_page),
                     on_click=lambda e: self._close_dialog(),
                     style=ft.ButtonStyle(

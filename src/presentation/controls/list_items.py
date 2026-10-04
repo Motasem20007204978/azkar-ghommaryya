@@ -6,7 +6,7 @@ from __future__ import annotations
 import flet as ft
 
 from core import theme
-from core.theme import AR_FONT
+from core.theme import FS, AR_FONT
 
 _AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
@@ -28,7 +28,7 @@ def section_header(icon, subtitle: str) -> ft.Control:
                     border=ft.Border.all(1, ft.Colors.with_opacity(0.35, t.accent)),
                     alignment=ft.Alignment.CENTER,
                 ),
-                ft.Text(subtitle, size=15, color=t.text_secondary, font_family=AR_FONT,
+                ft.Text(subtitle, size=FS.SMALL, color=t.text_secondary, font_family=AR_FONT,
                         text_align=ft.TextAlign.CENTER, rtl=True),
             ],
             spacing=10, horizontal_alignment=ft.CrossAxisAlignment.CENTER,
@@ -44,14 +44,14 @@ def numbered_entry(index: int, title: str, on_click) -> ft.Control:
         content=ft.Row(
             [
                 ft.Container(
-                    content=ft.Text(ar_number(index), size=16, weight=ft.FontWeight.BOLD,
+                    content=ft.Text(ar_number(index), size=FS.BODY, weight=ft.FontWeight.BOLD,
                                     color=t.accent, font_family=AR_FONT),
                     width=40, height=40, border_radius=20,
                     bgcolor=ft.Colors.with_opacity(0.12, t.accent),
                     border=ft.Border.all(1.2, ft.Colors.with_opacity(0.55, t.accent)),
                     alignment=ft.Alignment.CENTER,
                 ),
-                ft.Text(title, size=19, weight=ft.FontWeight.BOLD, color=t.text_primary,
+                ft.Text(title, size=FS.TITLE, weight=ft.FontWeight.BOLD, color=t.text_primary,
                         font_family=AR_FONT, text_align=ft.TextAlign.RIGHT, rtl=True,
                         max_lines=2, overflow=ft.TextOverflow.ELLIPSIS, expand=True),
                 ft.Icon(ft.Icons.CHEVRON_RIGHT_ROUNDED,
