@@ -108,8 +108,26 @@ class UpdateController:
             )
         )
 
+        update_btn = ft.TextButton(
+            content=ft.Text("تحديث", font_family=AR_FONT, size=16,
+                             color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD),
+            on_click=lambda e: self._page.run_task(self._open_drive, meta),
+            style=ft.ButtonStyle(
+                bgcolor=tint,
+                shape=ft.RoundedRectangleBorder(radius=12),
+                padding=ft.Padding(24, 12, 24, 12),
+            ),
+        )
         actions = []
-        if not meta.force_update:
+        if meta.force_update:
+            # Sole button goes in the body, not `actions`: when actions don't
+            # fit one row (narrow phone / large font scale) Flutter stacks
+            # them end-aligned, ignoring actions_alignment. The Column
+            # centres it at any width.
+            update_btn.width = 180
+            content.append(update_btn)
+        else:
+            actions.append(update_btn)
             actions.append(
                 ft.TextButton(
                     content=ft.Text("لاحقاً", font_family=AR_FONT, size=16,
@@ -122,18 +140,6 @@ class UpdateController:
                     ),
                 )
             )
-        actions.append(
-            ft.TextButton(
-                content=ft.Text("تحديث", font_family=AR_FONT, size=16,
-                                 color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD),
-                on_click=lambda e: self._page.run_task(self._open_drive, meta),
-                style=ft.ButtonStyle(
-                    bgcolor=tint,
-                    shape=ft.RoundedRectangleBorder(radius=12),
-                    padding=ft.Padding(24, 12, 24, 12),
-                ),
-            )
-        )
 
         dialog = ft.AlertDialog(
             modal=True,
@@ -149,7 +155,7 @@ class UpdateController:
                 ),
             ),
             actions=actions,
-            content_padding=ft.Padding(22, 24, 22, 8),
+            content_padding=ft.Padding(22, 24, 22, 20 if meta.force_update else 8),
             actions_padding=ft.Padding(22, 4, 22, 20),
             actions_alignment=ft.MainAxisAlignment.CENTER,
         )
