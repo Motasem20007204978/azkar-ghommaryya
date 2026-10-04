@@ -3,17 +3,18 @@ from __future__ import annotations
 import flet as ft
 
 from core import theme
-from core.theme import AR_FONT
+from core.theme import FS, AR_FONT
 from domain.dhikr import DhikrSession
 from presentation.controls.nav import build_nav_bar, build_top_bar, go
 from presentation.controls.dialogs import confirm_dialog
+from presentation.controls.list_items import ar_number
 from presentation.views.dhikr_reader import FREE_COUNT
 
 
 def build(page: ft.Page, app) -> ft.View:
     t = theme.active()
     favorites = app.favorites
-    list_view = ft.ListView(spacing=16, padding=ft.Padding(14, 12, 14, 88), expand=True)
+    list_view = ft.ListView(spacing=22, padding=ft.Padding(16, 18, 16, 88), expand=True)
 
     _KIND_ROUTES = {
         "awrad": ("awrad_by_id", "pending_awrad", "pending_awrad_back", "/awrad_reader"),
@@ -54,51 +55,99 @@ def build(page: ft.Page, app) -> ft.View:
             on_confirm=lambda: _do_remove(item),
         )
 
-    def _preview_text(item: dict) -> str:
-        stored_items = item.get("items")
-        if stored_items:
-            first = stored_items[0]["text"]
-            return f"{first} (+{len(stored_items) - 1})" if len(stored_items) > 1 else first
-        return item["text"]
+    # Section heading per favorite kind; whole-session favorites (kind None)
+    # come from the tap-counted adhkar reader.
+    _SECTIONS = {
+        "adiya": ("الأدعية", ft.Icons.FRONT_HAND_ROUNDED),
+        "ahzab": ("الأحزاب والوظائف", ft.Icons.AUTO_STORIES_ROUNDED),
+        "awrad": ("الأوراد", ft.Icons.MENU_BOOK_ROUNDED),
+        None: ("الأذكار", ft.Icons.FORMAT_LIST_NUMBERED_RTL_ROUNDED),
+    }
+    gold = t.accent_on_page
 
-    def _card(item: dict) -> ft.Control:
+    def _row(item: dict) -> ft.Control:
         return ft.Container(
             content=ft.Row(
                 [
-                    ft.Column(
-                        [
-                            ft.Text(item.get("label") or item.get("source") or "مفضلة",
-                                    size=13, color=t.accent, weight=ft.FontWeight.BOLD,
-                                    font_family=AR_FONT, text_align=ft.TextAlign.RIGHT, rtl=True),
-                            ft.Text(_preview_text(item), size=16, color=t.text_primary, font_family=AR_FONT,
-                                    text_align=ft.TextAlign.RIGHT, max_lines=2,
-                                    overflow=ft.TextOverflow.ELLIPSIS, rtl=True),
-                        ],
-                        spacing=4, expand=True, horizontal_alignment=ft.CrossAxisAlignment.START,
-                        rtl=True,
-                    ),
-                    ft.IconButton(icon=ft.Icons.FAVORITE_ROUNDED, icon_color=t.accent,
+                    ft.Text(item.get("label") or item.get("source") or "مفضلة",
+                            size=FS.TITLE, color=t.text_on_page, font_family=AR_FONT,
+                            text_align=ft.TextAlign.RIGHT, rtl=True, max_lines=2,
+                            overflow=ft.TextOverflow.ELLIPSIS, expand=True),
+                    ft.IconButton(icon=ft.Icons.FAVORITE_ROUNDED, icon_color=gold, icon_size=18,
+                                  tooltip="إزالة من المفضلة",
                                   on_click=lambda e, it=item: _confirm_remove(it, e)),
                 ],
-                spacing=8, alignment=ft.MainAxisAlignment.START,
+                spacing=8, vertical_alignment=ft.CrossAxisAlignment.CENTER,
             ),
-            padding=ft.Padding(14, 12, 14, 12), border_radius=16,
-            bgcolor=ft.Colors.with_opacity(t.surface_opacity, t.surface),
-            border=ft.Border.all(1, ft.Colors.with_opacity(0.40, t.accent)),
+            # Physical sides: right clears the 5px ribbon on the start edge.
+            padding=ft.Padding(6, 8, 22, 8),
             ink=True, on_click=lambda e, it=item: _open_item(it, e),
         )
+
+    def _section(kind, items: list[dict]) -> ft.Control:
+        name, icon = _SECTIONS.get(kind, _SECTIONS[None])
+        rows: list[ft.Control] = []
+        for i, item in enumerate(items):
+            if i:
+                rows.append(ft.Divider(height=1, thickness=1,
+                                       color=ft.Colors.with_opacity(0.7, t.border_on_page)))
+            rows.append(_row(item))
+        return ft.Column(
+            [
+                ft.Row(
+                    [
+                        ft.Icon(icon, color=gold, size=20),
+                        ft.Text(name, size=FS.BODY, weight=ft.FontWeight.BOLD, color=gold,
+                                font_family=AR_FONT, rtl=True),
+                        ft.Text(ar_number(len(items)), size=FS.SMALL, color=t.text_muted_on_page,
+                                font_family=AR_FONT),
+                    ],
+                    spacing=8, vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                ),
+                # Panel with a gold ribbon strip on its start edge (right,
+                # under RTL); the outer clip rounds the ribbon with the panel.
+                ft.Container(
+                    content=ft.Stack(
+                        [
+                            ft.Column(rows, spacing=0, tight=True),
+                            ft.Container(width=5, bgcolor=gold, right=0, top=0, bottom=0),
+                        ],
+                    ),
+                    bgcolor=t.panel_card, border_radius=14,
+                    border=ft.Border.all(1, t.border_on_page),
+                    clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
+                    shadow=ft.BoxShadow(blur_radius=8, spread_radius=0,
+                                        color=ft.Colors.with_opacity(0.06, ft.Colors.BLACK),
+                                        offset=ft.Offset(0, 2)),
+                ),
+            ],
+            spacing=8, tight=True,
+        )
+
+    def _grouped(items: list[dict]) -> list[ft.Control]:
+        groups: dict = {}
+        for item in items:
+            kind = item.get("kind") if item.get("kind") in _SECTIONS else None
+            groups.setdefault(kind, []).append(item)
+        return [_section(kind, group) for kind, group in groups.items()]
 
     _empty_state = ft.Container(
         content=ft.Column(
             [
-                ft.Icon(ft.Icons.FAVORITE_BORDER_ROUNDED, color=t.text_muted_on_page, size=48),
-                ft.Text("لا توجد عناصر مفضلة بعد", size=16, color=t.text_muted_on_page,
-                        font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
-                ft.Text("اضغط على أيقونة القلب عند أي ذكر أو دعاء لإضافته هنا", size=13,
+                ft.Container(
+                    content=ft.Icon(ft.Icons.FAVORITE_BORDER_ROUNDED, color=t.accent_on_page, size=36),
+                    width=76, height=76, border_radius=38,
+                    bgcolor=ft.Colors.with_opacity(0.10, t.accent_on_page),
+                    border=ft.Border.all(1, ft.Colors.with_opacity(0.30, t.accent_on_page)),
+                    alignment=ft.Alignment.CENTER,
+                ),
+                ft.Text("لا توجد عناصر مفضلة بعد", size=FS.TITLE, weight=ft.FontWeight.BOLD,
+                        color=t.text_on_page, font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
+                ft.Text("اضغط على أيقونة القلب عند أي ذكر أو دعاء لإضافته هنا", size=FS.SMALL,
                         color=ft.Colors.with_opacity(0.7, t.text_muted_on_page), font_family=AR_FONT,
                         text_align=ft.TextAlign.CENTER),
             ],
-            spacing=8, horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=10, horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             alignment=ft.MainAxisAlignment.CENTER,
         ),
         alignment=ft.Alignment.CENTER, expand=True, padding=ft.Padding(24, 60, 24, 60),
@@ -109,7 +158,7 @@ def build(page: ft.Page, app) -> ft.View:
     def _refresh():
         items = favorites.all()
         if items:
-            list_view.controls = [_card(item) for item in items]
+            list_view.controls = _grouped(items)
             body.content = list_view
         else:
             body.content = _empty_state
