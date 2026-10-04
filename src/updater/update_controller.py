@@ -53,51 +53,104 @@ class UpdateController:
 
     async def _show_update_dialog(self, local_version: str, meta: ReleaseMetadata) -> None:
         t = theme.active()
+        tint = t.accent_on_page
+        border = ft.Colors.with_opacity(0.35, t.border_on_page)
+
+        def _version_chip(label: str, version: str, highlight: bool) -> ft.Control:
+            return ft.Container(
+                content=ft.Column(
+                    [
+                        ft.Text(label, size=13, color=t.text_muted_on_page, font_family=AR_FONT),
+                        ft.Text(version, size=18, weight=ft.FontWeight.BOLD,
+                                color=tint if highlight else t.text_on_page,
+                                font_family=AR_FONT, rtl=False),
+                    ],
+                    spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                ),
+                padding=ft.Padding(14, 8, 14, 8), border_radius=14,
+                bgcolor=ft.Colors.with_opacity(0.12 if highlight else 0.05,
+                                               tint if highlight else t.text_on_page),
+                border=ft.Border.all(1, ft.Colors.with_opacity(0.40, tint) if highlight else border),
+            )
+
+        content = [
+            ft.Container(
+                content=ft.Icon(ft.Icons.SYSTEM_UPDATE_ROUNDED, color=tint, size=28),
+                width=60, height=60, border_radius=30,
+                bgcolor=ft.Colors.with_opacity(0.14, tint),
+                border=ft.Border.all(1, ft.Colors.with_opacity(0.30, tint)),
+                alignment=ft.Alignment.CENTER,
+            ),
+            ft.Text("تحديث جديد متاح", size=21, weight=ft.FontWeight.BOLD,
+                    color=t.text_on_page, font_family=AR_FONT, text_align=ft.TextAlign.CENTER),
+            # page.rtl lays this out right-to-left (current on the right);
+            # ARROW_FORWARD is mirrored under RTL so it points at the new one.
+            ft.Row(
+                [
+                    _version_chip("الحالي", local_version, highlight=False),
+                    ft.Icon(ft.Icons.ARROW_FORWARD_ROUNDED, color=t.text_muted_on_page, size=20),
+                    _version_chip("الجديد", meta.latest_version_name, highlight=True),
+                ],
+                spacing=10, alignment=ft.MainAxisAlignment.CENTER, tight=True,
+            ),
+        ]
+        if meta.release_notes:
+            content.append(
+                ft.Text(meta.release_notes, size=16, color=t.text_on_page, font_family=AR_FONT,
+                        text_align=ft.TextAlign.CENTER, style=ft.TextStyle(height=1.6))
+            )
+        content.append(
+            ft.Text(
+                "سيتم فتح رابط التحميل في المتصفح. بعد التحميل، افتح الملف "
+                "من قائمة التنزيلات لتثبيته يدويًا.",
+                size=14, color=t.text_muted_on_page, font_family=AR_FONT,
+                text_align=ft.TextAlign.CENTER, style=ft.TextStyle(height=1.5),
+            )
+        )
+
         actions = []
         if not meta.force_update:
             actions.append(
                 ft.TextButton(
-                    content=ft.Text("لاحقاً", font_family=AR_FONT, size=14,
+                    content=ft.Text("لاحقاً", font_family=AR_FONT, size=16,
                                      color=t.text_on_page),
                     on_click=lambda e: self._close_dialog(),
+                    style=ft.ButtonStyle(
+                        side=ft.BorderSide(1, border),
+                        shape=ft.RoundedRectangleBorder(radius=12),
+                        padding=ft.Padding(20, 12, 20, 12),
+                    ),
                 )
             )
         actions.append(
             ft.TextButton(
-                content=ft.Text("تحديث", font_family=AR_FONT, size=14,
+                content=ft.Text("تحديث", font_family=AR_FONT, size=16,
                                  color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD),
                 on_click=lambda e: self._page.run_task(self._open_drive, meta),
                 style=ft.ButtonStyle(
-                    bgcolor=t.accent_on_page,
+                    bgcolor=tint,
                     shape=ft.RoundedRectangleBorder(radius=12),
-                    padding=ft.Padding(18, 12, 18, 12),
+                    padding=ft.Padding(24, 12, 24, 12),
                 ),
             )
         )
 
         dialog = ft.AlertDialog(
             modal=True,
+            # Dialogs render in an overlay that doesn't inherit page.rtl.
+            rtl=True,
             bgcolor=t.panel_card,
             shape=ft.RoundedRectangleBorder(radius=24),
-            title=ft.Text("تحديث متاح", font_family=AR_FONT, weight=ft.FontWeight.BOLD,
-                           color=t.text_on_page, text_align=ft.TextAlign.CENTER),
-            content=ft.Column(
-                [
-                    ft.Text(f"{local_version} → {meta.latest_version_name}",
-                             font_family=AR_FONT, size=14, color=t.text_on_page,
-                             text_align=ft.TextAlign.CENTER),
-                    ft.Text(meta.release_notes, font_family=AR_FONT, size=13,
-                             color=t.text_muted_on_page, text_align=ft.TextAlign.CENTER),
-                    ft.Text(
-                        "سيتم فتح رابط التحميل في المتصفح. بعد التحميل، افتح الملف "
-                        "من قائمة التنزيلات لتثبيته يدويًا.",
-                        font_family=AR_FONT, size=12, color=t.text_muted_on_page,
-                        text_align=ft.TextAlign.CENTER,
-                    ),
-                ],
-                spacing=10, horizontal_alignment=ft.CrossAxisAlignment.CENTER, tight=True,
+            content=ft.Container(
+                width=290,
+                content=ft.Column(
+                    content, spacing=12, tight=True,
+                    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                ),
             ),
             actions=actions,
+            content_padding=ft.Padding(22, 24, 22, 8),
+            actions_padding=ft.Padding(22, 4, 22, 20),
             actions_alignment=ft.MainAxisAlignment.CENTER,
         )
         self._page.show_dialog(dialog)
