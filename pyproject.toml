@@ -8,7 +8,11 @@ dependencies = [
     "adhanpy>=1.0.5",
     "flet==0.86.0",
     "httpx>=0.28.0",
-    "tzdata>=2026.1; sys_platform == 'win32'",
+    # Unconditional: Android's Python can't read the OS zoneinfo, so
+    # ZoneInfo("Asia/Gaza") (domain/prayer.py) needs this package there too.
+    # Bump to the latest release before each build — Palestine's DST dates
+    # change often and the app only knows the rules it was built with.
+    "tzdata>=2026.3",
 ]
 
 [dependency-groups]
