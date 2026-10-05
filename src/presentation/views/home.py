@@ -1,5 +1,6 @@
 """HomeScreen — Flet port of app/presentation/screens/home.py."""
 from __future__ import annotations
+import asyncio
 from datetime import datetime
 
 import flet as ft
@@ -191,7 +192,7 @@ def build(page: ft.Page, app) -> ft.View:
         border=ft.Border.all(1, ft.Colors.with_opacity(0.40, t.accent)),
     )
 
-    def _refresh(_=None):
+    def _set_prayer_card():
         prayer, _mins = sched.next_prayer()
         all_prayers = sched.PRAYERS
         next_idx = next(
@@ -203,6 +204,7 @@ def build(page: ft.Page, app) -> ft.View:
             all_prayers=all_prayers, next_idx=next_idx,
         )
 
+    def _set_daily_cards():
         hikam = app.content.hikam
         day_idx = (datetime.now().weekday() + 1) % 7
         h_text, h_chapter = hikam[day_idx % len(hikam)]
@@ -211,6 +213,10 @@ def build(page: ft.Page, app) -> ft.View:
         wird_card.update(wird_name=_today_wird_item(app)["title"])
 
         lbl_date.value = sched.today_full_label()
+
+    def _refresh(_=None):
+        _set_prayer_card()
+        _set_daily_cards()
         page.update()
 
     _refresh()
@@ -266,7 +272,7 @@ def build(page: ft.Page, app) -> ft.View:
         height=58, bgcolor=t.surface, padding=ft.Padding(8, 6, 8, 6),
     )
 
-    return ft.View(
+    view = ft.View(
         route="/home",
         drawer=_build_drawer(page),
         controls=[
@@ -278,6 +284,39 @@ def build(page: ft.Page, app) -> ft.View:
         bgcolor=t.page_bg,
         vertical_alignment=ft.MainAxisAlignment.START,
     )
+
+    # _refresh() above only runs at build time, so without these the
+    # countdown, next prayer and date freeze while Home stays open — and on
+    # Android, resuming from the background doesn't rebuild the view.
+    def _is_current() -> bool:
+        return bool(page.views) and page.views[-1] is view
+
+    async def _tick():
+        # Just after each minute boundary, re-send only the prayer card (the
+        # countdown / next prayer); the rest of Home changes only with the
+        # day, so it's refreshed in full only when the date rolls over.
+        # Ends once this view is replaced (navigation or app.rebuild()
+        # creates a new Home + ticker).
+        while True:
+            await asyncio.sleep(60.5 - datetime.now().second)
+            if not _is_current():
+                return
+            try:
+                if lbl_date.value != sched.today_full_label():
+                    _refresh()
+                else:
+                    _set_prayer_card()
+                    prayer_card.control.update()
+            except RuntimeError:  # session closed mid-sleep (see _safe_close_drawer)
+                return
+
+    def _on_lifecycle(e: ft.AppLifecycleStateChangeEvent):
+        if e.state == ft.AppLifecycleState.RESUME and _is_current():
+            _refresh()
+
+    page.on_app_lifecycle_state_change = _on_lifecycle
+    page.run_task(_tick)
+    return view
 
 
 def _open_wird(page: ft.Page, app):
