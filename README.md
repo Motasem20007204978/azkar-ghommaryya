@@ -28,7 +28,7 @@ uv run python main.py
 ### تثبيت تبعيات التطوير (أدوات إنشاء الأصول)
 
 ```bash
-uv sync --group dev
+uv sync --group assets
 ```
 
 ---

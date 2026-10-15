@@ -9,7 +9,7 @@ foreground whose artwork stays inside the adaptive-icon safe zone (the
 central 66/108 of the canvas) — launchers crop anything outside it.
 
 Run:  .venv/Scripts/python.exe tools/make_app_icon.py
-Requires (dev only): svglib, reportlab, rlpycairo, pillow, numpy
+Requires (uv sync --group assets): svglib, reportlab, rlpycairo, pillow, numpy
 """
 import math
 import os

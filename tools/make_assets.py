@@ -5,7 +5,7 @@ Defines every home-screen visual element (icons + decorative pieces) as SVG,
 then rasterises each to a high-resolution transparent PNG under assets/.
 
 Run:  .venv/Scripts/python.exe tools/make_assets.py
-Requires (dev only): svglib, reportlab, rlpycairo, pillow
+Requires (uv sync --group assets): svglib, reportlab, rlpycairo, pillow
 """
 import os
 import numpy as np

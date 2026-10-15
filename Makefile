@@ -1,4 +1,6 @@
-VERSION := $(shell python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+# Via uv: build machines may have no bare `python` on PATH. --no-project skips
+# syncing the project env just to read one value.
+VERSION := $(shell uv run --no-project python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
 
 .PHONY: build-apk build-apk-clean build-aab build-strict apk-inspect apk-verify
 
