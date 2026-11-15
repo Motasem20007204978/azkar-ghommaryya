@@ -81,8 +81,8 @@ dark_color = "#123817"
 image = "splash.png"
 
 [tool.flet.android]
-split_per_abi = true
-target_arch = ["arm64-v8a"]
+split_per_abi = false
+target_arch = ["arm64-v8a", "armeabi-v7a", "x86_64"]
 adaptive_icon_background = "#123817"
 
 [tool.flet.android.compile]

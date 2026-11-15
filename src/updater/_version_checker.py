@@ -41,15 +41,13 @@ class VersionChecker:
         return APP_VERSION_CODE
 
     async def fetch_metadata(self) -> ReleaseMetadata:
-        # follow_redirects: gist "raw" URLs 302 to a commit-pinned URL (and
-        # gist.github.com/.../raw further 301s to gist.githubusercontent.com
-        # first) — httpx doesn't follow redirects by default, which silently
-        # turns into an empty body / JSONDecodeError further down.
+        # follow_redirects: httpx doesn't follow redirects by default, so an
+        # http->https or www redirect on the server would otherwise turn into
+        # an empty body / JSONDecodeError further down.
         #
-        # cache-busting: gist raw URLs sit behind GitHub's CDN (~5min edge
-        # cache), so a gist edit (e.g. flipping force_update) can otherwise
-        # keep serving the pre-edit JSON to the app for several minutes
-        # after being saved.
+        # cache-busting: a CDN or proxy in front of the server can serve the
+        # pre-edit JSON (e.g. before flipping force_update) for a while, so
+        # the query string forces a fresh copy.
         cache_bust_url = f"{self._config_url}?_={int(time.time())}"
         async with httpx.AsyncClient(follow_redirects=True) as client:
             resp = await client.get(

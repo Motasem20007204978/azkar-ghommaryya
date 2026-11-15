@@ -52,7 +52,7 @@ def main() -> int:
             [
                 "uv", "run", "flet", "build", target, str(STAGE),
                 "--build-version", version,
-                # ABI split + arm64-only target: see [tool.flet.android].
+                # ABI split + target archs (arm64-v8a, armeabi-v7a, x86_64): see [tool.flet.android].
                 "--no-rich-output",
                 "-o", str(out_dir),
                 *extra_args,

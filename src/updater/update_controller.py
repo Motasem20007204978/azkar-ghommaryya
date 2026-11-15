@@ -16,14 +16,15 @@ import flet as ft
 
 from core import theme
 from core.theme import FS, AR_FONT
+from domain.content_sync import CONTENT_BASE_URL
 from updater._version_checker import ReleaseMetadata, VersionChecker
 
-# Fill in after creating the gist: raw URL with no commit SHA (same
-# convention as domain.content_sync.GIST_URLS), serving JSON shaped like:
+# Served from our own server next to the content JSON
+# (domain.content_sync.CONTENT_BASE_URL), shaped like:
 #   {"latest_version_code": 2, "latest_version_name": "1.0.1",
 #    "drive_url": "https://drive.google.com/file/d/<FILE_ID>/view",
 #    "force_update": false, "release_notes": "..."}
-UPDATE_CONFIG_URL = "https://gist.githubusercontent.com/Motasem20007204978/7a6dbab383dae018742d73880447831f/raw/"
+UPDATE_CONFIG_URL = f"{CONTENT_BASE_URL}/update.json"
 
 
 class UpdateController:

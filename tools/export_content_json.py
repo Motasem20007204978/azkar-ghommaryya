@@ -3,7 +3,8 @@ standardized {"version": 1, "data": ...} JSON schema under assets/content/.
 
 Re-run this after editing src/data/*.py (before those modules are deleted)
 to regenerate the bundled seed data. The output files are also what gets
-pasted into each of the 7 gists for remote updates.
+uploaded to the server (domain.content_sync.CONTENT_BASE_URL) for remote
+updates.
 
 Run from the project root:
     uv run python tools/export_content_json.py

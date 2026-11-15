@@ -1,4 +1,4 @@
-"""Background gist sync for content JSON — checks each section's gist for a
+"""Background server sync for content JSON — checks each section's file for a
 newer "version" at most once every SYNC_INTERVAL_HOURS, and only touches
 the local cache when a newer version is actually found.
 
@@ -17,17 +17,14 @@ import httpx
 from domain._storage import JsonStore, data_dir
 from domain.content import SECTIONS, cache_dir
 
-# Fill in after creating each gist: raw URL with no commit SHA, e.g.
-# "https://gist.githubusercontent.com/<user>/<gist_id>/raw/ahzab.json"
-# (the SHA-less /raw/ URL always serves the gist's latest revision).
-GIST_URLS: dict[str, str] = {
-    "ahzab": "https://gist.githubusercontent.com/Motasem20007204978/3f14fa2b55a18a79e97aa8bb1926e824/raw",
-    "azkar": "https://gist.githubusercontent.com/Motasem20007204978/2bffca3b6a969db82511f5b4a6c06b61/raw",
-    "adiya": "https://gist.githubusercontent.com/Motasem20007204978/acbbc232cbd9359a2a06e020bbc2f880/raw",
-    "awrad": "https://gist.githubusercontent.com/Motasem20007204978/368211fb995d65034bee80c0f3e67442/raw",
-    "muaqqibat": "https://gist.githubusercontent.com/Motasem20007204978/ab354646bb96af575b7dbf479a0d5ced/raw",
-    "wird": "https://gist.githubusercontent.com/Motasem20007204978/ff28a709d7a3dc43f480f9702b9e547f/raw",
-    "content": "https://gist.githubusercontent.com/Motasem20007204978/26295774b472a8a07fa3343771b1b96b/raw",
+# Content JSON is served from our own server, one file per section:
+# "{CONTENT_BASE_URL}/ahzab.json", "{CONTENT_BASE_URL}/azkar.json", ...
+# Must be HTTPS (Android blocks cleartext HTTP).
+CONTENT_BASE_URL = "https://azkar-bucket.hel1.your-objectstorage.com"
+
+CONTENT_URLS: dict[str, str] = {
+    section: f"{CONTENT_BASE_URL}/{section}.json"
+    for section in ("ahzab", "azkar", "adiya", "awrad", "muaqqibat", "wird", "content")
 }
 
 SYNC_INTERVAL_HOURS = 24
@@ -63,7 +60,7 @@ async def _sync_section(client: httpx.AsyncClient, section: str) -> bool:
     if not _due_for_check(section):
         return False
 
-    url = GIST_URLS.get(section)
+    url = CONTENT_URLS.get(section)
     if not url:
         return False
 
@@ -89,7 +86,7 @@ async def _sync_section(client: httpx.AsyncClient, section: str) -> bool:
 
 
 async def sync_all(app) -> bool:
-    """Check every section's gist (throttled) and update the cache for any
+    """Check every section's file (throttled) and update the cache for any
     that have a newer version. Returns True if anything changed, in which
     case the caller should reload its ContentRepository and rebuild."""
     async with httpx.AsyncClient() as client:
