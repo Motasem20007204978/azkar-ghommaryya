@@ -126,6 +126,22 @@ def _open_azkar(page: ft.Page, app, session_attr: str, title: str) -> ft.View:
     return _view("dhikr_reader").build(page, app)
 
 
+def _with_safe_area(view: ft.View) -> ft.View:
+    """Android draws edge-to-edge, so the status bar overlaps the header and
+    the system nav buttons overlap the bottom nav bar. Keep content inside the
+    system insets; the exposed strips take the theme's surface colour so they
+    read as an extension of the header / nav bar."""
+    content = ft.Column(
+        view.controls, spacing=view.spacing or 0, expand=True,
+        alignment=view.vertical_alignment or ft.MainAxisAlignment.START,
+    )
+    inner = ft.Container(content=content, bgcolor=view.bgcolor, expand=True)
+    view.controls = [ft.SafeArea(content=inner, expand=True)]
+    view.bgcolor = theme_module.active().surface
+    view.vertical_alignment = ft.MainAxisAlignment.START
+    return view
+
+
 def _placeholder(page: ft.Page, route: str) -> ft.View:
     return ft.View(
         route=route,
@@ -162,6 +178,8 @@ def main(page: ft.Page):
         else:
             builder = _BUILDERS.get(page.route)
             view = builder(page, app) if builder else _placeholder(page, page.route)
+        if page.route != "/splash":
+            view = _with_safe_area(view)
         page.views.append(view)
         page.update()
 
