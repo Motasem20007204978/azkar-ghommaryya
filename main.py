@@ -31,6 +31,7 @@ from core.theme import ASSETS_DIR
 # imported lazily below, only once its route/task actually runs — splash is
 # the one screen guaranteed to run on every launch, so it's the only view
 # imported eagerly.
+from presentation.controls import nav
 from presentation.views import splash
 
 
@@ -171,7 +172,20 @@ def main(page: ft.Page):
 
     _update_checked = False
 
+    # The app swaps one View per route instead of stacking them, so the
+    # system back button has nothing to pop on its own. Tabs and nested
+    # screens both declare a parent via their top bar (tabs -> /home,
+    # nested -> their menu/list); follow it. Home has none, so it exits.
+    async def _on_back(e):
+        target = nav.current_back_route
+        if target and target != page.route:
+            await e.control.confirm_pop(False)
+            await page.push_route(target)
+        else:
+            await e.control.confirm_pop(True)
+
     def _rebuild():
+        nav.current_back_route = None
         page.views.clear()
         if page.route == "/splash":
             view = splash.build(page, ready)
@@ -180,6 +194,8 @@ def main(page: ft.Page):
             view = builder(page, app) if builder else _placeholder(page, page.route)
         if page.route != "/splash":
             view = _with_safe_area(view)
+            view.can_pop = False
+            view.on_confirm_pop = _on_back
         page.views.append(view)
         page.update()
 

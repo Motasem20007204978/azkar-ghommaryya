@@ -55,6 +55,13 @@ def build_nav_bar(page: ft.Page, active: str = "/home") -> ft.Container:
     )
 
 
+# Parent route of the screen being built, recorded by build_top_bar so the
+# system back button can follow the same target as the on-screen arrow.
+# main._rebuild resets it before each build; Home has no top-bar back, so it
+# stays None there (back closes the app).
+current_back_route: str | None = None
+
+
 def build_top_bar(page: ft.Page, title: str, back_route: str | None = None,
                    on_menu=None, action: ft.Control | None = None) -> ft.Container:
     """Screen header: primary button (menu, or back when no menu) + centred
@@ -65,6 +72,8 @@ def build_top_bar(page: ft.Page, title: str, back_route: str | None = None,
     on the left — the primary button is listed first so it lands top-right,
     matching Home's header and the natural "back = swipe/point right" RTL
     convention."""
+    global current_back_route
+    current_back_route = back_route
     t = theme.active()
     primary: ft.Control
     if on_menu:
