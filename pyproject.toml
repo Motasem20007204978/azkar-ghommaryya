@@ -73,8 +73,25 @@ exclude = [
 name = "flet"
 
 [tool.flet.boot_screen.flet]
+# Same palette as presentation/views/splash.py (green / gold / cream) so the
+# native splash -> boot screen -> coded splash read as one continuous theme.
+theme_mode = "dark"
+bgcolor_light = "#123817"
+bgcolor_dark = "#123817"
+spinner_size = 28
+spinner_color_light = "#C78F1F"
+spinner_color_dark = "#C78F1F"
+text_color_light = "#F0E0BD"
+text_color_dark = "#F0E0BD"
 prepare_message = "جاري التحميل..."
+startup_message = "جاري التحميل..."
+fade_out_duration = 250
 
+# Native splash shows the launcher icon (assets/icon_android.png, crescent and
+# star) centred on the brand green: assets/splash.png and
+# assets/splash_android.png are that icon on a transparent 1152px square
+# canvas, sized to fit Android 12's circular splash mask. The coded /splash
+# view keeps its own logo (assets/images/splash.png).
 [tool.flet.splash]
 color = "#123817"
 dark_color = "#123817"
