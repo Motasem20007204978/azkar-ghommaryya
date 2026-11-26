@@ -144,6 +144,8 @@ class UpdateController:
 
         dialog = ft.AlertDialog(
             modal=True,
+            # Long release notes must scroll instead of overflowing the buttons.
+            scrollable=True,
             # Dialogs render in an overlay that doesn't inherit page.rtl.
             rtl=True,
             bgcolor=t.panel_card,
