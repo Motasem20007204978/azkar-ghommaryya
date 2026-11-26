@@ -319,7 +319,7 @@ def build(page: ft.Page, app) -> ft.View:
     # the destructive data-clearing action last so it isn't the first
     # thing competing for attention on the screen.
     body = ft.ListView(
-        [appearance_section, prayer_section, about_section, data_section],
+        [appearance_section, about_section, prayer_section, data_section],
         spacing=14, padding=ft.Padding(14, 12, 14, 24), expand=True,
     )
 
