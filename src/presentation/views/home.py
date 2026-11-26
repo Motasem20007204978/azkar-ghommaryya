@@ -169,7 +169,8 @@ def _quick_card(entry: dict, page: ft.Page, app) -> ft.Control:
 def build(page: ft.Page, app) -> ft.View:
     t = theme.active()
     sched = app.prayer_schedule
-    prayer_card = PrayerCard()
+    prayer_card = PrayerCard(
+        on_change_location=lambda _: page.run_task(page.push_route, "/settings"))
     wird_card = WirdCard(on_navigate=lambda: _open_wird(page, app))
     hikma_card = HikmaCard()
     lbl_date = ft.Text("", size=FS.SMALL, weight=ft.FontWeight.BOLD, color=t.accent,
@@ -202,6 +203,7 @@ def build(page: ft.Page, app) -> ft.View:
             prayer_name=prayer.name, prayer_time=prayer.time,
             countdown=sched.countdown_sentence(),
             all_prayers=all_prayers, next_idx=next_idx,
+            location_label=sched.location.label,
         )
 
     def _set_daily_cards():

@@ -24,7 +24,7 @@ CONTENT_BASE_URL = "https://azkar-bucket.hel1.your-objectstorage.com"
 
 CONTENT_URLS: dict[str, str] = {
     section: f"{CONTENT_BASE_URL}/{section}.json"
-    for section in ("ahzab", "azkar", "adiya", "awrad", "muaqqibat", "wird", "content")
+    for section in ("ahzab", "azkar", "adiya", "awrad", "muaqqibat", "wird", "content", "cities")
 }
 
 SYNC_INTERVAL_HOURS = 24

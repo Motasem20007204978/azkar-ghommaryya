@@ -15,6 +15,7 @@ if _SRC not in sys.path:
 import flet as ft
 
 from domain.dhikr import DhikrSession
+from domain.location import LocationRepository
 from domain.prayer import PrayerSchedule
 from domain.content import ContentRepository
 from domain import daily_progress
@@ -51,7 +52,8 @@ class AppState:
         self.quick_access = QuickAccessRepository()
         self.theme_repo = ThemeRepository()
         self.content = ContentRepository()
-        self.prayer_schedule = PrayerSchedule(self.content)
+        self.location = LocationRepository(self.content)
+        self.prayer_schedule = PrayerSchedule(self.content, self.location)
         self._build_sessions()
         # Set by a screen just before navigating to "/reader":
         # (DhikrSession, title, back_route).
@@ -94,6 +96,7 @@ class AppState:
         """Re-read content JSON (bundled seed + any synced cache) and rebuild
         every DhikrSession from it. Called after content_sync finds updates."""
         self.content.reload()
+        self.prayer_schedule.invalidate()  # city data (offsets/method) may have changed
         self._build_sessions()
 
 

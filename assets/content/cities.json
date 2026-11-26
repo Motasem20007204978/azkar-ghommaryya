@@ -1,0 +1,443 @@
+{
+  "version": 2,
+  "data": [
+    {
+      "id": "gaza",
+      "name": "غزة",
+      "lat": 31.5017,
+      "lng": 34.4668,
+      "tz": "Asia/Gaza",
+      "method": "EGYPTIAN",
+      "adjustments": {
+        "sunrise": 1,
+        "dhuhr": -1,
+        "maghrib": 2,
+        "isha": -1
+      },
+      "country": "فلسطين",
+      "en": "Gaza Palestine"
+    },
+    {
+      "id": "khan_younis",
+      "name": "خان يونس",
+      "lat": 31.3462,
+      "lng": 34.306,
+      "tz": "Asia/Gaza",
+      "method": "EGYPTIAN",
+      "adjustments": {
+        "sunrise": 1,
+        "dhuhr": -1,
+        "maghrib": 2,
+        "isha": -1
+      },
+      "country": "فلسطين",
+      "en": "Khan Yunis Palestine"
+    },
+    {
+      "id": "rafah",
+      "name": "رفح",
+      "lat": 31.2969,
+      "lng": 34.2437,
+      "tz": "Asia/Gaza",
+      "method": "EGYPTIAN",
+      "adjustments": {
+        "sunrise": 1,
+        "dhuhr": -1,
+        "maghrib": 2,
+        "isha": -1
+      },
+      "country": "فلسطين",
+      "en": "Rafah Palestine"
+    },
+    {
+      "id": "jerusalem",
+      "name": "القدس",
+      "lat": 31.7683,
+      "lng": 35.2137,
+      "tz": "Asia/Jerusalem",
+      "method": "EGYPTIAN",
+      "country": "فلسطين",
+      "en": "Jerusalem Palestine"
+    },
+    {
+      "id": "hebron",
+      "name": "الخليل",
+      "lat": 31.5326,
+      "lng": 35.0998,
+      "tz": "Asia/Hebron",
+      "method": "EGYPTIAN",
+      "country": "فلسطين",
+      "en": "Hebron Palestine"
+    },
+    {
+      "id": "ramallah",
+      "name": "رام الله",
+      "lat": 31.9038,
+      "lng": 35.2034,
+      "tz": "Asia/Hebron",
+      "method": "EGYPTIAN",
+      "country": "فلسطين",
+      "en": "Ramallah Palestine"
+    },
+    {
+      "id": "nablus",
+      "name": "نابلس",
+      "lat": 32.2211,
+      "lng": 35.2544,
+      "tz": "Asia/Hebron",
+      "method": "EGYPTIAN",
+      "country": "فلسطين",
+      "en": "Nablus Palestine"
+    },
+    {
+      "id": "amman",
+      "name": "عمّان",
+      "lat": 31.9454,
+      "lng": 35.9284,
+      "tz": "Asia/Amman",
+      "method": "EGYPTIAN",
+      "country": "الأردن",
+      "en": "Amman Jordan"
+    },
+    {
+      "id": "beirut",
+      "name": "بيروت",
+      "lat": 33.8938,
+      "lng": 35.5018,
+      "tz": "Asia/Beirut",
+      "method": "EGYPTIAN",
+      "country": "لبنان",
+      "en": "Beirut Lebanon"
+    },
+    {
+      "id": "damascus",
+      "name": "دمشق",
+      "lat": 33.5138,
+      "lng": 36.2765,
+      "tz": "Asia/Damascus",
+      "method": "EGYPTIAN",
+      "country": "سوريا",
+      "en": "Damascus Syria"
+    },
+    {
+      "id": "baghdad",
+      "name": "بغداد",
+      "lat": 33.3152,
+      "lng": 44.3661,
+      "tz": "Asia/Baghdad",
+      "method": "MUSLIM_WORLD_LEAGUE",
+      "country": "العراق",
+      "en": "Baghdad Iraq"
+    },
+    {
+      "id": "cairo",
+      "name": "القاهرة",
+      "lat": 30.0444,
+      "lng": 31.2357,
+      "tz": "Africa/Cairo",
+      "method": "EGYPTIAN",
+      "country": "مصر",
+      "en": "Cairo Egypt"
+    },
+    {
+      "id": "alexandria",
+      "name": "الإسكندرية",
+      "lat": 31.2001,
+      "lng": 29.9187,
+      "tz": "Africa/Cairo",
+      "method": "EGYPTIAN",
+      "country": "مصر",
+      "en": "Alexandria Egypt"
+    },
+    {
+      "id": "khartoum",
+      "name": "الخرطوم",
+      "lat": 15.5007,
+      "lng": 32.5599,
+      "tz": "Africa/Khartoum",
+      "method": "EGYPTIAN",
+      "country": "السودان",
+      "en": "Khartoum Sudan"
+    },
+    {
+      "id": "tripoli",
+      "name": "طرابلس",
+      "lat": 32.8872,
+      "lng": 13.1913,
+      "tz": "Africa/Tripoli",
+      "method": "EGYPTIAN",
+      "country": "ليبيا",
+      "en": "Tripoli Libya"
+    },
+    {
+      "id": "tunis",
+      "name": "تونس",
+      "lat": 36.8065,
+      "lng": 10.1815,
+      "tz": "Africa/Tunis",
+      "method": "MUSLIM_WORLD_LEAGUE",
+      "country": "تونس",
+      "en": "Tunis Tunisia"
+    },
+    {
+      "id": "algiers",
+      "name": "الجزائر",
+      "lat": 36.7538,
+      "lng": 3.0588,
+      "tz": "Africa/Algiers",
+      "method": "MUSLIM_WORLD_LEAGUE",
+      "country": "الجزائر",
+      "en": "Algiers Algeria"
+    },
+    {
+      "id": "rabat",
+      "name": "الرباط",
+      "lat": 34.0209,
+      "lng": -6.8416,
+      "tz": "Africa/Casablanca",
+      "method": "MUSLIM_WORLD_LEAGUE",
+      "country": "المغرب",
+      "en": "Rabat Morocco"
+    },
+    {
+      "id": "casablanca",
+      "name": "الدار البيضاء",
+      "lat": 33.5731,
+      "lng": -7.5898,
+      "tz": "Africa/Casablanca",
+      "method": "MUSLIM_WORLD_LEAGUE",
+      "country": "المغرب",
+      "en": "Casablanca Morocco"
+    },
+    {
+      "id": "makkah",
+      "name": "مكة المكرمة",
+      "lat": 21.3891,
+      "lng": 39.8579,
+      "tz": "Asia/Riyadh",
+      "method": "UMM_AL_QURA",
+      "country": "السعودية",
+      "en": "Makkah Mecca Saudi Arabia"
+    },
+    {
+      "id": "madinah",
+      "name": "المدينة المنورة",
+      "lat": 24.5247,
+      "lng": 39.5692,
+      "tz": "Asia/Riyadh",
+      "method": "UMM_AL_QURA",
+      "country": "السعودية",
+      "en": "Madinah Medina Saudi Arabia"
+    },
+    {
+      "id": "riyadh",
+      "name": "الرياض",
+      "lat": 24.7136,
+      "lng": 46.6753,
+      "tz": "Asia/Riyadh",
+      "method": "UMM_AL_QURA",
+      "country": "السعودية",
+      "en": "Riyadh Saudi Arabia"
+    },
+    {
+      "id": "jeddah",
+      "name": "جدة",
+      "lat": 21.4858,
+      "lng": 39.1925,
+      "tz": "Asia/Riyadh",
+      "method": "UMM_AL_QURA",
+      "country": "السعودية",
+      "en": "Jeddah Saudi Arabia"
+    },
+    {
+      "id": "kuwait",
+      "name": "الكويت",
+      "lat": 29.3759,
+      "lng": 47.9774,
+      "tz": "Asia/Kuwait",
+      "method": "KUWAIT",
+      "country": "الكويت",
+      "en": "Kuwait City Kuwait"
+    },
+    {
+      "id": "doha",
+      "name": "الدوحة",
+      "lat": 25.2854,
+      "lng": 51.531,
+      "tz": "Asia/Qatar",
+      "method": "QATAR",
+      "country": "قطر",
+      "en": "Doha Qatar"
+    },
+    {
+      "id": "dubai",
+      "name": "دبي",
+      "lat": 25.2048,
+      "lng": 55.2708,
+      "tz": "Asia/Dubai",
+      "method": "DUBAI",
+      "country": "الإمارات",
+      "en": "Dubai United Arab Emirates UAE"
+    },
+    {
+      "id": "abu_dhabi",
+      "name": "أبوظبي",
+      "lat": 24.4539,
+      "lng": 54.3773,
+      "tz": "Asia/Dubai",
+      "method": "DUBAI",
+      "country": "الإمارات",
+      "en": "Abu Dhabi United Arab Emirates UAE"
+    },
+    {
+      "id": "manama",
+      "name": "المنامة",
+      "lat": 26.2285,
+      "lng": 50.586,
+      "tz": "Asia/Bahrain",
+      "method": "UMM_AL_QURA",
+      "country": "البحرين",
+      "en": "Manama Bahrain"
+    },
+    {
+      "id": "muscat",
+      "name": "مسقط",
+      "lat": 23.588,
+      "lng": 58.3829,
+      "tz": "Asia/Muscat",
+      "method": "MUSLIM_WORLD_LEAGUE",
+      "country": "عُمان",
+      "en": "Muscat Oman"
+    },
+    {
+      "id": "sanaa",
+      "name": "صنعاء",
+      "lat": 15.3694,
+      "lng": 44.191,
+      "tz": "Asia/Aden",
+      "method": "UMM_AL_QURA",
+      "country": "اليمن",
+      "en": "Sanaa Yemen"
+    },
+    {
+      "id": "istanbul",
+      "name": "إسطنبول",
+      "lat": 41.0082,
+      "lng": 28.9784,
+      "tz": "Europe/Istanbul",
+      "method": "MUSLIM_WORLD_LEAGUE",
+      "country": "تركيا",
+      "en": "Istanbul Turkey"
+    },
+    {
+      "id": "tehran",
+      "name": "طهران",
+      "lat": 35.6892,
+      "lng": 51.389,
+      "tz": "Asia/Tehran",
+      "method": "MUSLIM_WORLD_LEAGUE",
+      "country": "إيران",
+      "en": "Tehran Iran"
+    },
+    {
+      "id": "karachi",
+      "name": "كراتشي",
+      "lat": 24.8607,
+      "lng": 67.0011,
+      "tz": "Asia/Karachi",
+      "method": "KARACHI",
+      "country": "باكستان",
+      "en": "Karachi Pakistan"
+    },
+    {
+      "id": "islamabad",
+      "name": "إسلام آباد",
+      "lat": 33.6844,
+      "lng": 73.0479,
+      "tz": "Asia/Karachi",
+      "method": "KARACHI",
+      "country": "باكستان",
+      "en": "Islamabad Pakistan"
+    },
+    {
+      "id": "dhaka",
+      "name": "دكا",
+      "lat": 23.8103,
+      "lng": 90.4125,
+      "tz": "Asia/Dhaka",
+      "method": "KARACHI",
+      "country": "بنغلاديش",
+      "en": "Dhaka Bangladesh"
+    },
+    {
+      "id": "jakarta",
+      "name": "جاكرتا",
+      "lat": -6.2088,
+      "lng": 106.8456,
+      "tz": "Asia/Jakarta",
+      "method": "SINGAPORE",
+      "country": "إندونيسيا",
+      "en": "Jakarta Indonesia"
+    },
+    {
+      "id": "kuala_lumpur",
+      "name": "كوالالمبور",
+      "lat": 3.139,
+      "lng": 101.6869,
+      "tz": "Asia/Kuala_Lumpur",
+      "method": "SINGAPORE",
+      "country": "ماليزيا",
+      "en": "Kuala Lumpur Malaysia"
+    },
+    {
+      "id": "london",
+      "name": "لندن",
+      "lat": 51.5072,
+      "lng": -0.1276,
+      "tz": "Europe/London",
+      "method": "MUSLIM_WORLD_LEAGUE",
+      "country": "بريطانيا",
+      "en": "London United Kingdom UK"
+    },
+    {
+      "id": "paris",
+      "name": "باريس",
+      "lat": 48.8566,
+      "lng": 2.3522,
+      "tz": "Europe/Paris",
+      "method": "UOIF",
+      "country": "فرنسا",
+      "en": "Paris France"
+    },
+    {
+      "id": "berlin",
+      "name": "برلين",
+      "lat": 52.52,
+      "lng": 13.405,
+      "tz": "Europe/Berlin",
+      "method": "MUSLIM_WORLD_LEAGUE",
+      "country": "ألمانيا",
+      "en": "Berlin Germany"
+    },
+    {
+      "id": "new_york",
+      "name": "نيويورك",
+      "lat": 40.7128,
+      "lng": -74.006,
+      "tz": "America/New_York",
+      "method": "NORTH_AMERICA",
+      "country": "الولايات المتحدة",
+      "en": "New York United States USA"
+    },
+    {
+      "id": "toronto",
+      "name": "تورنتو",
+      "lat": 43.6532,
+      "lng": -79.3832,
+      "tz": "America/Toronto",
+      "method": "NORTH_AMERICA",
+      "country": "كندا",
+      "en": "Toronto Canada"
+    }
+  ]
+}

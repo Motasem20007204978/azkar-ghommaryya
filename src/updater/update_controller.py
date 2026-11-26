@@ -21,7 +21,7 @@ from updater._version_checker import ReleaseMetadata, VersionChecker
 
 # Served from our own server next to the content JSON
 # (domain.content_sync.CONTENT_BASE_URL), shaped like:
-#   {"latest_version_code": 2, "latest_version_name": "1.0.1",
+#   {"latest_version_code": 2003, "latest_version_name": "1.1.0",
 #    "drive_url": "https://drive.google.com/file/d/<FILE_ID>/view",
 #    "force_update": false, "release_notes": "..."}
 UPDATE_CONFIG_URL = f"{CONTENT_BASE_URL}/update.json"

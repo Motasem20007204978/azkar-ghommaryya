@@ -1,12 +1,13 @@
 [project]
 name = "azkar-app"
-version = "1.0.1"
+version = "1.1.0"
 description = "أذكار وأوراد الطريقة الشاذلية العلية"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "adhanpy>=1.0.5",
     "flet==0.86.0",
+    "flet-geolocator==0.86.0",
     "httpx>=0.28.0",
     # Unconditional: Android's Python can't read the OS zoneinfo, so
     # ZoneInfo("Asia/Gaza") (domain/prayer.py) needs this package there too.
@@ -53,7 +54,7 @@ artifact = "azkar_shazliyya"
 # Android versionCode — bump alongside [project].version and
 # core.app_info.APP_VERSION_CODE on every release (the in-app updater
 # compares against this int to break same-version-string ties).
-build_number = 2002
+build_number = 2003
 
 [tool.flet.app]
 module = "main"
@@ -118,3 +119,5 @@ package_files = [
 
 [tool.flet.android.permission]
 "android.permission.INTERNET" = true
+"android.permission.ACCESS_COARSE_LOCATION" = true
+"android.permission.ACCESS_FINE_LOCATION" = true

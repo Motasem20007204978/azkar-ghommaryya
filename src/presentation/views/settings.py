@@ -1,5 +1,6 @@
 """SettingsScreen — appearance, data management, and about sections."""
 from __future__ import annotations
+import asyncio
 import flet as ft
 
 from core import theme
@@ -7,6 +8,7 @@ from core.theme import FS, THEMES, AR_FONT
 from core.app_info import APP_NAME, APP_VERSION, APP_TAGLINE
 from presentation.controls.nav import build_nav_bar, build_top_bar
 from presentation.controls.dialogs import confirm_dialog
+from presentation.controls.location_picker import city_picker_dialog, location_card
 
 
 def _section(t, title: str, children: list[ft.Control]) -> ft.Control:
@@ -68,6 +70,42 @@ def _row(t, icon, label: str, on_click=None) -> ft.Control:
     )
 
 
+
+def _info_dialog(page: ft.Page, title: str, message: str) -> None:
+    t = theme.active()
+    page.show_dialog(ft.AlertDialog(
+        rtl=True, bgcolor=t.panel_card,
+        title=ft.Text(title, font_family=AR_FONT, color=t.text_on_page, size=FS.BODY),
+        content=ft.Text(message, font_family=AR_FONT, color=t.text_muted_on_page, size=FS.SMALL),
+        actions=[ft.TextButton(
+            content=ft.Text("حسنًا", font_family=AR_FONT, color=t.text_on_page),
+            on_click=lambda _: page.pop_dialog())],
+    ))
+
+
+def _permission_blocked_dialog(page: ft.Page, geo) -> None:
+    """Android won't show the system prompt again after 'don't ask again' —
+    the only way back is the app's settings page."""
+    t = theme.active()
+
+    async def _open(_=None):
+        page.pop_dialog()
+        await geo.open_app_settings()
+
+    page.show_dialog(ft.AlertDialog(
+        rtl=True, bgcolor=t.panel_card,
+        title=ft.Text("الإذن مرفوض", font_family=AR_FONT, color=t.text_on_page, size=FS.BODY),
+        content=ft.Text("تم منع الوصول إلى الموقع. فعّله من إعدادات التطبيق، أو اختر مدينتك يدويًا.",
+                        font_family=AR_FONT, color=t.text_muted_on_page, size=FS.SMALL),
+        actions=[
+            ft.TextButton(content=ft.Text("إلغاء", font_family=AR_FONT, color=t.text_on_page),
+                          on_click=lambda _: page.pop_dialog()),
+            ft.TextButton(content=ft.Text("فتح الإعدادات", font_family=AR_FONT, color=t.text_on_page),
+                          on_click=_open),
+        ],
+    ))
+
+
 def build(page: ft.Page, app) -> ft.View:
     t = theme.active()
 
@@ -91,6 +129,105 @@ def build(page: ft.Page, app) -> ft.View:
             confirm_label="مسح الكل",
             on_confirm=_clear_favorites,
         )
+
+
+    def _apply_location():
+        """Location changed: drop the cached day and rebuild (after the
+        dialog's dismiss animation, as confirm_dialog does)."""
+        app.prayer_schedule.invalidate()
+
+        async def _later():
+            await asyncio.sleep(0.1)
+            app.rebuild()
+        page.run_task(_later)
+
+    def _pick_city(city_id: str):
+        page.pop_dialog()
+        app.location.set_city(city_id)
+        _apply_location()
+
+    def _open_city_picker(_=None):
+        city_picker_dialog(page, app.content.cities, app.location.get().city.id, _pick_city)
+
+    detecting = False
+
+    async def _wait_until_enabled(geo, timeout_s: int = 120) -> bool:
+        """After the user is sent to the device's location settings, poll
+        until the service is switched on, so detection continues by itself."""
+        for _ in range(timeout_s):
+            await asyncio.sleep(1)
+            try:
+                if await geo.is_location_service_enabled():
+                    return True
+            except Exception:
+                return False
+        return False
+
+    def _enable_location_dialog(geo):
+        async def _go(_=None):
+            page.pop_dialog()
+            await geo.open_location_settings()
+            if await _wait_until_enabled(geo):
+                await _detect_location()
+
+        page.show_dialog(ft.AlertDialog(
+            rtl=True, bgcolor=t.panel_card, shape=ft.RoundedRectangleBorder(radius=24),
+            title=ft.Text("فعّل الموقع", font_family=AR_FONT, color=t.text_on_page, size=FS.BODY),
+            content=ft.Text("خدمة الموقع (GPS) متوقفة. فعّلها وسيتم تحديد موقعك تلقائيًا فور تشغيلها.",
+                            font_family=AR_FONT, color=t.text_muted_on_page, size=FS.SMALL),
+            actions=[
+                ft.TextButton(content=ft.Text("إلغاء", font_family=AR_FONT, color=t.text_on_page),
+                              on_click=lambda _: page.pop_dialog()),
+                ft.TextButton(content=ft.Text("تفعيل الموقع", font_family=AR_FONT,
+                                              color=t.text_on_page, weight=ft.FontWeight.BOLD),
+                              on_click=_go),
+            ],
+        ))
+
+    async def _detect_location(_=None):
+        """Every press: make sure permission is granted (asking if it isn't)
+        and the location service is on (sending the user to enable it if not),
+        then pick the location automatically."""
+        nonlocal detecting
+        if detecting:
+            return
+        detecting = True
+        try:
+            import flet_geolocator as fg
+            geo = next((s for s in page.services if isinstance(s, fg.Geolocator)), None)
+            if geo is None:
+                geo = fg.Geolocator()
+                page.services.append(geo)
+                page.update()
+            granted = (fg.GeolocatorPermissionStatus.WHILE_IN_USE,
+                       fg.GeolocatorPermissionStatus.ALWAYS)
+            status = await geo.get_permission_status()
+            if status not in granted:
+                status = await geo.request_permission()
+            if status == fg.GeolocatorPermissionStatus.DENIED_FOREVER:
+                _permission_blocked_dialog(page, geo)
+                return
+            if status not in granted:
+                _info_dialog(page, "الإذن مطلوب",
+                             "اسمح للتطبيق بالوصول إلى الموقع لتحديد موقعك تلقائيًا، أو اختر مدينتك يدويًا.")
+                return
+            if not await geo.is_location_service_enabled():
+                _enable_location_dialog(geo)
+                return
+            pos = await geo.get_current_position()
+            if pos.latitude is None or pos.longitude is None:
+                raise ValueError("no position")
+            app.location.set_gps(float(pos.latitude), float(pos.longitude))
+            _apply_location()
+        except Exception:
+            _info_dialog(page, "تعذّر تحديد الموقع",
+                         "لم نتمكن من تحديد موقعك. يمكنك اختيار مدينتك يدويًا.")
+        finally:
+            detecting = False
+
+    prayer_section = _section(t, "موقع مواقيت الصلاة", [
+        location_card(t, app.location.get(), _detect_location, _open_city_picker),
+    ])
 
     appearance_section = _section(t, "المظهر", [
         ft.Text("اختر المظهر الذي يناسبك، يتم تطبيقه فورًا", size=FS.CAPTION, color=t.text_secondary,
@@ -182,7 +319,7 @@ def build(page: ft.Page, app) -> ft.View:
     # the destructive data-clearing action last so it isn't the first
     # thing competing for attention on the screen.
     body = ft.ListView(
-        [appearance_section, about_section, data_section],
+        [appearance_section, prayer_section, about_section, data_section],
         spacing=14, padding=ft.Padding(14, 12, 14, 24), expand=True,
     )
 

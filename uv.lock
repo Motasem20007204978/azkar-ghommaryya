@@ -47,11 +47,12 @@ wheels = [
 
 [[package]]
 name = "azkar-app"
-version = "1.0.1"
+version = "1.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "adhanpy" },
     { name = "flet" },
+    { name = "flet-geolocator" },
     { name = "httpx" },
     { name = "tzdata" },
 ]
@@ -75,6 +76,7 @@ dev = [
 requires-dist = [
     { name = "adhanpy", specifier = ">=1.0.5" },
     { name = "flet", specifier = "==0.86.0" },
+    { name = "flet-geolocator", specifier = "==0.86.0" },
     { name = "httpx", specifier = ">=0.28.0" },
     { name = "tzdata", specifier = ">=2026.3" },
 ]
@@ -264,6 +266,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/46/2b/4fb6cb2686aac6587e6882a26fa2dbaeb9d0afd5c1134940efcda9c8c342/flet_cli-0.86.0.tar.gz", hash = "sha256:777d0238ce6e907a813c7281e1628c6a071bfc032e228b0f5cb538706c67f363", size = 82012, upload-time = "2026-07-14T21:50:36.986Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f1/e3/5d4daa175c65c4060095073bb7a7d494482b46077d92ed5c77ee6b11a0fd/flet_cli-0.86.0-py3-none-any.whl", hash = "sha256:2f37857c5b26fc1d5f19d84a9185300bd1061a8244e03f930d8f33c0b85ca8cb", size = 96493, upload-time = "2026-07-14T21:50:35.692Z" },
+]
+
+[[package]]
+name = "flet-geolocator"
+version = "0.86.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "flet" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fb/f2/ea3a04c7066cbc7e7da2034e20c0e0b5e4a1f703b2cdecafa9e608220d2e/flet_geolocator-0.86.0.tar.gz", hash = "sha256:d98e7dba4365b2f41181a22934efd53aa4136571e7c47dbc0ec73fa4ea4fa2b9", size = 15262, upload-time = "2026-07-14T21:51:18.707Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6c/a0/0abc8b1c69a1cf4f765abbd06a32fd52fc41e717542bce1262a0330c31af/flet_geolocator-0.86.0-py3-none-any.whl", hash = "sha256:7341162615faa82be737229bc87379b26b6fbd75301c4d8d1f0f5912088f6ec0", size = 16570, upload-time = "2026-07-14T21:51:17.738Z" },
 ]
 
 [[package]]

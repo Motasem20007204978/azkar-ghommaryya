@@ -10,13 +10,7 @@ from adhanpy.calculation.CalculationParameters import CalculationParameters
 from adhanpy.calculation.Madhab import Madhab
 from adhanpy.calculation.PrayerAdjustments import PrayerAdjustments
 
-# Gaza City, Palestine.
-_GAZA_COORDINATES = (31.5017, 34.4668)
-_GAZA_TZ = ZoneInfo("Asia/Gaza")
-
-# EGYPTIAN + these fixed-minute offsets track the Gaza Ministry of
-# Awqaf calendar (gazahelal) to within ~1 minute across a full month.
-_GAZA_ADJUSTMENTS = PrayerAdjustments(fajr=0, sunrise=1, dhuhr=-1, asr=0, maghrib=2, isha=-1)
+from domain.location import Location, LocationRepository
 
 _ARABIC_INDIC_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 _GREGORIAN_MONTHS = [
@@ -31,40 +25,55 @@ class Prayer:
     time: str  # "HH:MM" 24-hour
 
 
-def _calculate_prayers(for_date: date_cls) -> list[Prayer]:
-    """Prayer times for Gaza City on `for_date`, via the adhan library."""
-    params = CalculationParameters(method=CalculationMethod.EGYPTIAN)
+def _calculate_prayers(for_date: date_cls, loc: Location) -> list[Prayer]:
+    """Prayer times for `loc` on `for_date`, via the adhan library."""
+    tz = ZoneInfo(loc.city.tz)
+    params = CalculationParameters(method=CalculationMethod[loc.city.method])
     params.madhab = Madhab.SHAFI
-    params.adjustments = _GAZA_ADJUSTMENTS
+    if loc.city.adjustments:
+        params.adjustments = PrayerAdjustments(**dict(loc.city.adjustments))
     times = PrayerTimes(
-        _GAZA_COORDINATES,
+        (loc.lat, loc.lng),
         datetime(for_date.year, for_date.month, for_date.day),
         calculation_parameters=params,
-        time_zone=_GAZA_TZ,
+        time_zone=tz,
     )
     return [
-        Prayer("الفجر", times.fajr.astimezone(_GAZA_TZ).strftime("%H:%M")),
-        Prayer("الشروق", times.sunrise.astimezone(_GAZA_TZ).strftime("%H:%M")),
-        Prayer("الظهر", times.dhuhr.astimezone(_GAZA_TZ).strftime("%H:%M")),
-        Prayer("العصر", times.asr.astimezone(_GAZA_TZ).strftime("%H:%M")),
-        Prayer("المغرب", times.maghrib.astimezone(_GAZA_TZ).strftime("%H:%M")),
-        Prayer("العشاء", times.isha.astimezone(_GAZA_TZ).strftime("%H:%M")),
+        Prayer("الفجر", times.fajr.astimezone(tz).strftime("%H:%M")),
+        Prayer("الشروق", times.sunrise.astimezone(tz).strftime("%H:%M")),
+        Prayer("الظهر", times.dhuhr.astimezone(tz).strftime("%H:%M")),
+        Prayer("العصر", times.asr.astimezone(tz).strftime("%H:%M")),
+        Prayer("المغرب", times.maghrib.astimezone(tz).strftime("%H:%M")),
+        Prayer("العشاء", times.isha.astimezone(tz).strftime("%H:%M")),
     ]
 
 
 class PrayerSchedule:
-    """Gaza City, Palestine prayer times, calculated daily via the adhan library."""
+    """Prayer times for the user's chosen location, calculated daily via adhan."""
 
-    def __init__(self, content):
+    def __init__(self, content, location_repo: LocationRepository):
         self._content = content
+        self._location_repo = location_repo
         self._cached_date: date_cls | None = None
         self._cached_prayers: list[Prayer] = []
 
     @property
+    def location(self) -> Location:
+        return self._location_repo.get()
+
+    def _now(self) -> datetime:
+        return datetime.now(ZoneInfo(self.location.city.tz))
+
+    def invalidate(self) -> None:
+        """Drop the cached day — call after the location changes."""
+        self._cached_date = None
+
+    @property
     def PRAYERS(self) -> list[Prayer]:
-        today = datetime.now(_GAZA_TZ).date()
+        loc = self.location
+        today = datetime.now(ZoneInfo(loc.city.tz)).date()
         if today != self._cached_date:
-            self._cached_prayers = _calculate_prayers(today)
+            self._cached_prayers = _calculate_prayers(today, loc)
             self._cached_date = today
         return self._cached_prayers
 
@@ -72,7 +81,7 @@ class PrayerSchedule:
 
     def next_prayer(self) -> tuple[Prayer, int]:
         """Return (next_prayer, minutes_remaining)."""
-        now = datetime.now(_GAZA_TZ)
+        now = self._now()
         now_min = now.hour * 60 + now.minute
         for p in self.PRAYERS:
             h, m = map(int, p.time.split(":"))
@@ -108,13 +117,13 @@ class PrayerSchedule:
 
     def today_label(self) -> str:
         """e.g. 'الثلاثاء'"""
-        day_idx = (datetime.now(_GAZA_TZ).weekday() + 1) % 7  # Mon=0→Sun=0
+        day_idx = (self._now().weekday() + 1) % 7  # Mon=0→Sun=0
         return self._content.day_names[day_idx]
 
     def today_full_label(self) -> str:
         """e.g. 'الثلاثاء، ١٦ أغسطس' — weekday + Gregorian day/month, Arabic-
         Indic digits, no greeting phrase."""
-        today = datetime.now(_GAZA_TZ)
+        today = self._now()
         day_digits = str(today.day).translate(_ARABIC_INDIC_DIGITS)
         month = _GREGORIAN_MONTHS[today.month - 1]
         return f"{self.today_label()}، {day_digits} {month}"

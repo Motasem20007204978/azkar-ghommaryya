@@ -16,9 +16,31 @@ from core.theme import FS, AR_FONT
 class PrayerCard:
     """Green card: time badge · prayer name · countdown · all-prayers strip."""
 
-    def __init__(self):
+    def __init__(self, on_change_location=None):
         t = theme.active()
         gold_40 = ft.Colors.with_opacity(0.40, t.accent)
+
+        self._lbl_city = ft.Text("", size=FS.CAPTION, color=ft.Colors.with_opacity(0.85, ft.Colors.WHITE),
+                                  font_family=AR_FONT, no_wrap=True, max_lines=1,
+                                  overflow=ft.TextOverflow.ELLIPSIS)
+        # Tappable footer: current location + "change" link to Settings.
+        location_chip = ft.Container(
+            content=ft.Row(
+                [
+                    ft.Icon(ft.Icons.LOCATION_ON_ROUNDED, color=t.accent, size=15),
+                    self._lbl_city,
+                    ft.Text("·", size=FS.CAPTION, color=ft.Colors.with_opacity(0.4, ft.Colors.WHITE)),
+                    ft.Text("تغيير", size=FS.CAPTION, weight=ft.FontWeight.BOLD, color=t.accent,
+                            font_family=AR_FONT),
+                    ft.Icon(ft.Icons.EDIT_LOCATION_ALT_ROUNDED, color=t.accent, size=15),
+                ],
+                spacing=5, alignment=ft.MainAxisAlignment.CENTER, tight=True,
+            ),
+            padding=ft.Padding(12, 5, 12, 5), border_radius=14, ink=True,
+            bgcolor=ft.Colors.with_opacity(0.22, ft.Colors.BLACK),
+            border=ft.Border.all(1, ft.Colors.with_opacity(0.30, t.accent)),
+            on_click=on_change_location,
+        )
 
         self._lbl_time = ft.Text("", size=FS.SMALL, weight=ft.FontWeight.BOLD,
                                   color=ft.Colors.with_opacity(0.95, ft.Colors.WHITE),
@@ -54,6 +76,7 @@ class PrayerCard:
                     self._lbl_cd,
                     ft.Divider(color=ft.Colors.with_opacity(0.12, ft.Colors.WHITE), height=1),
                     self._prayers_area,
+                    ft.Row([location_chip], alignment=ft.MainAxisAlignment.CENTER),
                 ],
                 spacing=8,
                 horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
@@ -63,7 +86,8 @@ class PrayerCard:
         )
 
     def update(self, prayer_name: str, prayer_time: str, countdown: str,
-               all_prayers=None, next_idx: int = 0):
+               all_prayers=None, next_idx: int = 0, location_label: str = ""):
+        self._lbl_city.value = location_label
         self._lbl_name.value = prayer_name
         self._lbl_time.value = prayer_time
         self._lbl_cd.value = countdown

@@ -10,12 +10,13 @@ import json
 import os
 
 from core.theme import ASSETS_DIR
+from data.cities import DEFAULT_CITY_ID, City, parse_cities
 from domain._storage import data_dir
 
 SEED_DIR = os.path.join(ASSETS_DIR, "content")
 CACHE_DIR_NAME = "content_cache"
 
-SECTIONS = ("ahzab", "azkar", "adiya", "awrad", "muaqqibat", "wird", "content")
+SECTIONS = ("ahzab", "azkar", "adiya", "awrad", "muaqqibat", "wird", "content", "cities")
 
 
 def cache_dir() -> str:
@@ -32,6 +33,27 @@ def _load_section(name: str) -> dict:
     return envelope["data"]
 
 
+def _load_cities() -> list[City]:
+    """Synced cache if it parses to a usable list (must contain the default
+    city), else the bundled seed — a bad remote file never leaves the app
+    without locations."""
+    cached_path = os.path.join(cache_dir(), "cities.json")
+    if os.path.exists(cached_path):
+        try:
+            with open(cached_path, "r", encoding="utf-8") as f:
+                cities = parse_cities(json.load(f)["data"])
+            if any(c.id == DEFAULT_CITY_ID for c in cities):
+                return cities
+        except Exception:
+            pass
+    return parse_cities(_load_section_seed("cities"))
+
+
+def _load_section_seed(name: str) -> list:
+    with open(os.path.join(SEED_DIR, f"{name}.json"), "r", encoding="utf-8") as f:
+        return json.load(f)["data"]
+
+
 class ContentRepository:
     """Holds the in-memory content for every section. Call reload() after
     content_sync writes newer JSON into the cache dir to pick it up."""
@@ -40,6 +62,8 @@ class ContentRepository:
         self.reload()
 
     def reload(self) -> None:
+        self.cities = _load_cities()
+        self.cities_by_id = {c.id: c for c in self.cities}
         ahzab = _load_section("ahzab")
         azkar = _load_section("azkar")
         adiya = _load_section("adiya")
