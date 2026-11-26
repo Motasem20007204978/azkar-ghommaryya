@@ -140,18 +140,12 @@ def build(page: ft.Page, app) -> ft.View:
 
     _lbl_counter.value = f"{_n(len(selected))} / {_n(_MAX)}"
 
-    save_btn = ft.Container(
-        content=ft.Row(
-            [
-                ft.Icon(ft.Icons.CHECK_CIRCLE_ROUNDED, color=t.page_bg, size=20),
-                ft.Text("حفظ", size=FS.TITLE, weight=ft.FontWeight.BOLD, color=t.page_bg, font_family=AR_FONT),
-            ],
-            spacing=8, alignment=ft.MainAxisAlignment.CENTER, tight=True,
-        ),
-        height=54, border_radius=16, bgcolor=t.accent, alignment=ft.Alignment.CENTER,
-        ink=True, on_click=_save,
-        shadow=ft.BoxShadow(blur_radius=14, offset=ft.Offset(0, 4),
-                             color=ft.Colors.with_opacity(0.30, t.accent)),
+    # Icon-only; "حفظ" stays as the tooltip / accessible name. The page_bg
+    # ring and elevation keep it distinct from the gold selected chips.
+    save_btn = ft.FloatingActionButton(
+        icon=ft.Icons.CHECK_ROUNDED, tooltip="حفظ", on_click=_save,
+        bgcolor=t.accent, foreground_color=_ON_ACCENT_TEXT, elevation=8,
+        shape=ft.CircleBorder(side=ft.BorderSide(2, t.page_bg)),
     )
 
     intro_card = ft.Container(
@@ -178,21 +172,30 @@ def build(page: ft.Page, app) -> ft.View:
             ft.Row([counter_badge], alignment=ft.MainAxisAlignment.CENTER),
             ft.Container(content=grid, padding=ft.Padding(0, 8, 0, 8),
                          alignment=ft.Alignment.CENTER, expand=False),
-            ft.Container(expand=True),
-            save_btn,
+            # Scroll clearance so the last chip row can move above the
+            # floating save button (56 high + 16 off the bottom).
+            ft.Container(height=72),
         ],
-        spacing=16, expand=True, scroll=ft.ScrollMode.AUTO,
-        # STRETCH (not CENTER): intro_card/save_btn need the full column
-        # width to read as full-width bars; the grid's own Row(wrap=True,
+        spacing=16, scroll=ft.ScrollMode.AUTO,
+        # STRETCH (not CENTER): intro_card needs the full column width to
+        # read as a full-width bar; the grid's own Row(wrap=True,
         # alignment=CENTER) then centers the chips within that full width.
         horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+    )
+
+    layout = ft.Stack(
+        [
+            ft.Container(content=body, left=0, right=0, top=0, bottom=0),
+            ft.Container(content=save_btn, left=0, bottom=16),
+        ],
+        expand=True,
     )
 
     return ft.View(
         route="/quick_access_editor",
         controls=[
             build_top_bar(page, "تعديل الوصول السريع", back_route="/home"),
-            ft.Container(content=body, padding=ft.Padding(16, 16, 16, 16), expand=True),
+            ft.Container(content=layout, padding=ft.Padding(16, 16, 16, 0), expand=True),
         ],
         padding=0,
         bgcolor=t.page_bg,
