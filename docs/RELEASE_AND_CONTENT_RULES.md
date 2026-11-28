@@ -11,7 +11,7 @@ formats are in [HETZNER_CONTENT_HOSTING.md](HETZNER_CONTENT_HOSTING.md).
 | 2 | Raise `version` in every content file you change | No phone downloads the change |
 | 3 | Never change a section or item `id` | The user's favorites and quick access for it disappear |
 | 4 | Upload section files before `menu.json` | A new section stays hidden until the next check |
-| 5 | Root `update.json` keeps `force_update: true` | 1.x users are no longer required to update |
+| 5 | Once root `update.json` has `force_update: true`, it stays `true` | 1.x users are no longer required to update |
 | 6 | Upload the update files last, after the APK is installed from its link on a real phone | Users are blocked with nothing they can install |
 | 7 | Always sign with `zad-release.jks`; keep a copy of it and its password off this machine | No installed app can ever be updated again |
 | 8 | Keep `[project].version` and `build_number` equal to `APP_VERSION` and `APP_VERSION_CODE`, and always raise the number | Android refuses the install, or no update is offered |
@@ -71,11 +71,30 @@ The menu needs at least one section. A new *kind* of screen needs a new APK.
 4. Host the APK on the download page and install it again from that link.
 5. Publish content, if changed.
 6. Edit `update_config_v2.json` and `update_config.json` (both are git-ignored
-   and exist only on your machine), then:
-   ```bash
-   uv run python tools/publish_content.py --updates --dry-run
-   uv run python tools/publish_content.py --updates
-   ```
+   and exist only on your machine) and publish them as below.
+
+### Offer first, require later
+
+A required update with a broken or uninstallable APK locks users out, so offer
+it first.
+
+```bash
+# Step 1: force_update false in both files
+uv run python tools/publish_content.py --updates --optional-first
+# Step 2, a few days later, after real users have installed it:
+#         set force_update true in update_config.json, then
+uv run python tools/publish_content.py --updates
+```
+
+For 2.0.0 only `update_config.json` becomes `true`: no phone is older than
+2.0.0 on the 2.x file.
+
+### Optional releases (the normal case after 2.0.0)
+
+In both files raise the version and link. Keep `force_update: false` in
+`update_config_v2.json` and `true` in `update_config.json`. 2.x users are
+offered the update on each launch and can choose "later". Content changes need
+no release at all.
 
 ### Requiring an update
 
@@ -86,6 +105,7 @@ The menu needs at least one section. A new *kind* of screen needs a new APK.
 | Release blocked 2.x users | `update_config_v2.json`: `force_update: false`; takes effect when their app next reaches the server |
 | Fix a broken download link | Correct `drive_url` and publish; blocked users get it on their next launch |
 | 1.x users | `update_config.json` stays forced and always points at a working APK |
+| Help users who are stuck | Set `help_url` (an https page) in the update files; the blocking screen shows "تواصل معنا" |
 
 Limits:
 

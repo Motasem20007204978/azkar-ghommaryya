@@ -18,6 +18,7 @@ class ReleaseMetadata:
     drive_url: str
     force_update: bool
     release_notes: str
+    help_url: str = ""  # optional contact page for users who get stuck
 
 
 class VersionChecker:
@@ -63,6 +64,7 @@ class VersionChecker:
             drive_url=str(data["drive_url"]),
             force_update=bool(data.get("force_update", False)),
             release_notes=str(data.get("release_notes", "")),
+            help_url=str(data.get("help_url", "")),
         )
 
     @staticmethod

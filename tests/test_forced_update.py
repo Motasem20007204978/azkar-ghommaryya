@@ -188,3 +188,19 @@ def test_retry_says_when_the_server_is_still_unreachable(user_data):
     page.views.append(view)
     asyncio.run(_retry_button(view).on_click(None))
     assert any("تعذّر" in (t or "") for c in view.controls for t in _texts(c))
+
+
+@pytest.mark.parametrize("help_url,shown", [
+    ("https://example.com/help", True), ("", False), ("javascript:alert(1)", False)])
+def test_blocked_screen_has_install_steps_and_an_optional_help_link(user_data, help_url, shown):
+    _check(ReleaseMetadata(9999, "9.0.0", "https://example.com", True, "", help_url))
+    view = _blocked_view()
+    assert any("خطوات التثبيت" in (t or "") for c in view.controls for t in _texts(c))
+    assert ("تواصل معنا" in _view_buttons(view)) is shown
+
+
+def test_install_steps_also_show_offline(user_data):
+    forced_update.save(NEWER)
+    _restart()
+    view = _blocked_view()
+    assert any("خطوات التثبيت" in (t or "") for c in view.controls for t in _texts(c))

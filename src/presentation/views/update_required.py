@@ -1,12 +1,21 @@
 """UpdateRequiredScreen — replaces every screen while a required update is
 pending (see updater.forced_update). No navigation: system back closes the
 app. Without a fresh server answer there is no link, only a retry button.
+Install steps and an optional help link are for users who get stuck.
 """
 from __future__ import annotations
 import flet as ft
 
 from core import theme
 from core.theme import FS, AR_FONT
+
+INSTALL_STEPS = (
+    "خطوات التثبيت:\n"
+    "١. اضغط «تحديث» ونزّل الملف.\n"
+    "٢. افتح الملف من «التنزيلات».\n"
+    "٣. إذا طلب الهاتف الإذن، فعّل «السماح من هذا المصدر» ثم اضغط «تثبيت».\n"
+    "إذا لم يكتمل التثبيت، تأكد من وجود مساحة كافية ثم أعد المحاولة."
+)
 
 
 def build(page: ft.Page, meta, on_retry) -> ft.View:
@@ -38,11 +47,7 @@ def build(page: ft.Page, meta, on_retry) -> ft.View:
         )
 
     if meta.drive_url:
-        content += [
-            _button("تحديث", _open),
-            _line("سيتم فتح رابط التحميل في المتصفح. بعد التحميل، افتح الملف "
-                  "من قائمة التنزيلات لتثبيته يدويًا.", FS.SMALL, t.text_muted_on_page),
-        ]
+        content.append(_button("تحديث", _open))
     else:
         status = _line("لتحميل التحديث يلزم الاتصال بالإنترنت.", FS.BODY, t.text_muted_on_page)
 
@@ -56,6 +61,16 @@ def build(page: ft.Page, meta, on_retry) -> ft.View:
                 page.update()
 
         content += [status, _button("إعادة المحاولة", _retry)]
+
+    content.append(_line(INSTALL_STEPS, FS.SMALL, t.text_muted_on_page))
+    if meta.help_url.startswith("https://"):
+        async def _help(_=None):
+            await ft.UrlLauncher().launch_url(meta.help_url)
+
+        content.append(ft.TextButton(
+            content=ft.Text("تواصل معنا", font_family=AR_FONT, size=FS.BODY, color=gold,
+                            weight=ft.FontWeight.BOLD),
+            on_click=_help))
 
     view = ft.View(
         route=page.route,

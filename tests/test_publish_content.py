@@ -82,3 +82,24 @@ def test_1x_update_file_must_stay_forced():
     problems = publish.check_updates(
         {"update_config_v2.json": cfg, "update_config.json": cfg}, "2.0.0", 2004)
     assert len(problems) == 1 and "stay forced" in problems[0]
+
+
+def _configs(legacy_forced, **extra):
+    cfg = {"latest_version_name": "2.0.0", "latest_version_code": 2004,
+           "drive_url": "https://example.com", "force_update": False, **extra}
+    return {"update_config_v2.json": cfg,
+            "update_config.json": {**cfg, "force_update": legacy_forced}}
+
+
+def test_a_first_rollout_may_leave_1x_optional():
+    assert publish.check_updates(_configs(False), "2.0.0", 2004, optional_first=True) == []
+
+
+def test_1x_cannot_go_back_to_optional_once_forced():
+    problems = publish.check_updates(_configs(False), "2.0.0", 2004,
+                                     optional_first=True, live_forced=True)
+    assert problems and "already forced" in problems[0]
+
+
+def test_help_link_must_be_https():
+    assert publish.check_updates(_configs(True, help_url="tel:1"), "2.0.0", 2004)

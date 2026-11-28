@@ -194,8 +194,10 @@ private and returns 403.
    `drive_url`, `release_notes`.
    - `update_config_v2.json` (2.x users): `force_update` is `true` only if this
      release is required.
-   - `update_config.json` (1.x users): keep `force_update: true` for good, and
-     keep its link pointing at a working APK.
+   - `update_config.json` (1.x users): once `true`, keep `force_update: true`,
+     and keep its link pointing at a working APK. Offer first, require later:
+     see [RELEASE_AND_CONTENT_RULES.md](RELEASE_AND_CONTENT_RULES.md).
+   - Optional `help_url` in either file: contact page on the blocking screen.
 4. Upload both (see above). Apps check each time they are opened.
 5. Verify.
 

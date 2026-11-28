@@ -4,6 +4,8 @@
     uv run python tools/publish_content.py --dry-run   # report only
     uv run python tools/publish_content.py             # publish content
     uv run python tools/publish_content.py --updates   # publish the update files
+    uv run python tools/publish_content.py --updates --optional-first
+                          # first days of a rollout: 1.x not forced yet
 
 Only ever writes v2/* and, with --updates, the root update.json. The root
 content files belong to installed 1.x apps and are never touched.
@@ -190,17 +192,26 @@ def changes_report(local: dict, live: dict, names: list[str]) -> str:
 
 # ── update files ────────────────────────────────────────────────────────
 
-def check_updates(configs: dict[str, dict], version: str, code: int) -> list[str]:
+def check_updates(configs: dict[str, dict], version: str, code: int,
+                  optional_first: bool = False, live_forced: bool = False) -> list[str]:
+    """`live_forced`: the published 1.x update.json already forces the update."""
     problems = []
     for name, cfg in configs.items():
         if cfg.get("latest_version_name") != version or cfg.get("latest_version_code") != code:
             problems.append(f"{name}: must name version {version} ({code}), as pyproject.toml does")
         if not str(cfg.get("drive_url", "")).startswith("https://"):
             problems.append(f"{name}: 'drive_url' must be an https link")
+        if cfg.get("help_url") and not str(cfg["help_url"]).startswith("https://"):
+            problems.append(f"{name}: 'help_url' must be an https link")
         if type(cfg.get("force_update")) is not bool:
             problems.append(f"{name}: 'force_update' must be true or false")
     if configs["update_config.json"].get("force_update") is not True:
-        problems.append("update_config.json: 1.x installs must stay forced (force_update: true)")
+        if live_forced:
+            problems.append("update_config.json: 1.x installs are already forced; keep "
+                            "force_update: true")
+        elif not optional_first:
+            problems.append("update_config.json: 1.x installs must stay forced (force_update: "
+                            "true), or pass --optional-first for the first days of a rollout")
     return problems
 
 
@@ -258,11 +269,15 @@ def publish_content(dry_run: bool) -> int:
     return 0
 
 
-def publish_updates(dry_run: bool) -> int:
+def publish_updates(dry_run: bool, optional_first: bool = False) -> int:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     configs = {name: _read(ROOT / name) for name in UPDATE_FILES}
+    live = httpx.get(f"{CONTENT_BASE_URL}/update.json", timeout=20,
+                     headers={"Cache-Control": "no-cache"})
+    live.raise_for_status()
     problems = check_updates(configs, project["project"]["version"],
-                             project["tool"]["flet"]["build_number"])
+                             project["tool"]["flet"]["build_number"], optional_first,
+                             live.json().get("force_update") is True)
     if problems:
         raise PublishError("\n".join(problems))
     local = load_local()
@@ -305,12 +320,16 @@ def main() -> int:
     mode.add_argument("--preview", action="store_true", help="open the app with the local files")
     mode.add_argument("--updates", action="store_true", help="publish the update files")
     parser.add_argument("--dry-run", action="store_true", help="check and report only")
+    parser.add_argument("--optional-first", action="store_true",
+                        help="with --updates: allow 1.x to be offered, not forced, at first")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     try:
         if args.preview:
             return preview()
-        return publish_updates(args.dry_run) if args.updates else publish_content(args.dry_run)
+        if args.updates:
+            return publish_updates(args.dry_run, args.optional_first)
+        return publish_content(args.dry_run)
     except (PublishError, httpx.HTTPError, subprocess.CalledProcessError) as e:
         print(f"STOPPED:\n{e}", file=sys.stderr)
         return 1
