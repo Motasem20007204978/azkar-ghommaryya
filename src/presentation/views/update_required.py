@@ -1,6 +1,6 @@
 """UpdateRequiredScreen — replaces every screen while a required update is
 pending (see updater.forced_update). No navigation: system back closes the
-app.
+app. Without a fresh server answer there is no link, only a retry button.
 """
 from __future__ import annotations
 import flet as ft
@@ -9,7 +9,7 @@ from core import theme
 from core.theme import FS, AR_FONT
 
 
-def build(page: ft.Page, meta) -> ft.View:
+def build(page: ft.Page, meta, on_retry) -> ft.View:
     t = theme.active()
     gold = t.accent_on_page
 
@@ -28,17 +28,26 @@ def build(page: ft.Page, meta) -> ft.View:
     ]
     if meta.release_notes:
         content.append(_line(meta.release_notes, FS.BODY, t.text_on_page))
-    content += [
-        ft.TextButton(
-            content=ft.Text("تحديث", font_family=AR_FONT, size=FS.BODY,
+    def _button(label: str, on_click) -> ft.Control:
+        return ft.TextButton(
+            content=ft.Text(label, font_family=AR_FONT, size=FS.BODY,
                             color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD),
-            on_click=_open, width=180,
+            on_click=on_click, width=180,
             style=ft.ButtonStyle(bgcolor=gold, shape=ft.RoundedRectangleBorder(radius=12),
                                  padding=ft.Padding(24, 12, 24, 12)),
-        ),
-        _line("سيتم فتح رابط التحميل في المتصفح. بعد التحميل، افتح الملف "
-              "من قائمة التنزيلات لتثبيته يدويًا.", FS.SMALL, t.text_muted_on_page),
-    ]
+        )
+
+    if meta.drive_url:
+        content += [
+            _button("تحديث", _open),
+            _line("سيتم فتح رابط التحميل في المتصفح. بعد التحميل، افتح الملف "
+                  "من قائمة التنزيلات لتثبيته يدويًا.", FS.SMALL, t.text_muted_on_page),
+        ]
+    else:
+        content += [
+            _line("لتحميل التحديث يلزم الاتصال بالإنترنت.", FS.BODY, t.text_muted_on_page),
+            _button("إعادة المحاولة", lambda _: on_retry()),
+        ]
 
     return ft.View(
         route=page.route,

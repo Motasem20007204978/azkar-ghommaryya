@@ -119,7 +119,8 @@ kind of screen does.
 `"force_update": true` makes the update required:
 
 - **2.0.0 and later** show a blocking screen instead of the app, remember it
-  (so it holds offline), and unblock after the update is installed or the flag
+  (so it holds offline; the link is not saved, so correcting it in the file
+  reaches blocked users), and unblock after the update is installed or the flag
   is set back to `false`.
 - **1.x** can only show their old dialog without a "later" button, once per
   launch. Most 1.0.0 builds check an old address that no longer

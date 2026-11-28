@@ -117,3 +117,50 @@ def test_every_route_is_blocked_and_back_only_closes_the_app(user_data, route):
     page.push_route = _push
     assert _press_back(view) == [True]  # leave the app...
     assert not pushed                   # ...never navigate behind the block
+
+
+def _restart():
+    """A new launch: nothing from the last server answer is left in memory."""
+    forced_update._live = None
+
+
+def _view_buttons(view):
+    def _walk(c):
+        if isinstance(c, ft.TextButton):
+            yield c.content.value
+        for child in [*(getattr(c, "controls", None) or []), getattr(c, "content", None)]:
+            if isinstance(child, ft.Control):
+                yield from _walk(child)
+    return [label for c in view.controls for label in _walk(c)]
+
+
+def _blocked_view():
+    page = _Page()
+    app_main.main(page)
+    page.go_to("/home")
+    return page.views[-1]
+
+
+def test_only_the_requirement_is_stored_not_the_link(user_data):
+    _check(NEWER)
+    stored = (user_data / "forced_update.json").read_text(encoding="utf-8")
+    assert "9.0.0" in stored
+    assert NEWER.drive_url not in stored and NEWER.release_notes not in stored
+
+
+def test_offline_restart_stays_blocked_and_offers_retry_instead_of_a_link(user_data):
+    _check(NEWER)
+    _restart()
+    _check(OSError("offline"))
+    assert forced_update.pending().drive_url == ""
+    view = _blocked_view()
+    assert _shows_block(view)
+    assert _view_buttons(view) == ["إعادة المحاولة"]
+
+
+def test_a_corrected_link_reaches_blocked_users(user_data):
+    _check(NEWER)
+    _restart()
+    _check(ReleaseMetadata(9999, "9.0.0", "https://example.com/fixed", True, "notes"))
+    assert forced_update.pending().drive_url == "https://example.com/fixed"
+    assert _view_buttons(_blocked_view()) == ["تحديث"]

@@ -170,7 +170,8 @@ def main(page: ft.Page):
         if page.route == "/splash":
             view = splash.build(page, ready)
         elif required:
-            view = _view("update_required").build(page, required)
+            view = _view("update_required").build(
+                page, required, on_retry=lambda: page.run_task(_check_update))
         else:
             builder = _BUILDERS.get(page.route)
             view = builder(page, app) if builder else _placeholder(page, page.route)
