@@ -11,7 +11,7 @@ formats are in [HETZNER_CONTENT_HOSTING.md](HETZNER_CONTENT_HOSTING.md).
 | 2 | Raise `version` in every content file you change | No phone downloads the change |
 | 3 | Never change a section or item `id` | The user's favorites and quick access for it disappear |
 | 4 | Upload section files before `menu.json` | A new section stays hidden until the next check |
-| 5 | Once root `update.json` has `force_update: true`, it stays `true` | 1.x users are no longer required to update |
+| 5 | After you force 1.x users to update, never set `force_update` back to `false` in `update.json` | Users still on 1.x can skip the update again |
 | 6 | Upload the update files last, after the APK is installed from its link on a real phone | Users are blocked with nothing they can install |
 | 7 | Always sign with `zad-release.jks`; keep a copy of it and its password off this machine | No installed app can ever be updated again |
 | 8 | Keep `[project].version` and `build_number` equal to `APP_VERSION` and `APP_VERSION_CODE`, and always raise the number | Android refuses the install, or no update is offered |
