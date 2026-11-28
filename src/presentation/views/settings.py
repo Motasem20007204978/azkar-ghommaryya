@@ -1,6 +1,8 @@
 """SettingsScreen — appearance, data management, and about sections."""
 from __future__ import annotations
 import asyncio
+from urllib.parse import quote
+
 import flet as ft
 
 from core import theme
@@ -69,6 +71,13 @@ def _row(t, icon, label: str, on_click=None) -> ft.Control:
         on_click=on_click,
     )
 
+
+
+def _contact_url(number: str) -> str:
+    """A WhatsApp chat with a first line the user can edit; it names the
+    version so a report can be traced to a build."""
+    message = f"السلام عليكم، لدي ملاحظة على تطبيق {APP_NAME} (الإصدار {APP_VERSION}):\n"
+    return f"https://wa.me/{number}?text={quote(message)}"
 
 
 def _info_dialog(page: ft.Page, title: str, message: str) -> None:
@@ -315,11 +324,23 @@ def build(page: ft.Page, app) -> ft.View:
         border=ft.Border.all(1, ft.Colors.with_opacity(0.40, t.accent)),
     )
 
+    async def _contact(_=None):
+        await ft.UrlLauncher().launch_url(_contact_url(app.content.whatsapp))
+
+    contact_section = _section(t, "تواصل معنا", [
+        ft.Text("لاقتراح تعديل أو الإبلاغ عن مشكلة", size=FS.CAPTION, color=t.text_secondary,
+                font_family=AR_FONT, text_align=ft.TextAlign.RIGHT),
+        _row(t, ft.Icons.CHAT_ROUNDED, "راسل المطوّر عبر واتساب", on_click=_contact),
+    ])
+
     # Personalization first (most-used), identity/about in the middle,
     # the destructive data-clearing action last so it isn't the first
     # thing competing for attention on the screen.
+    sections = [appearance_section, about_section, prayer_section]
+    if app.content.whatsapp:
+        sections.append(contact_section)
     body = ft.ListView(
-        [appearance_section, about_section, prayer_section, data_section],
+        [*sections, data_section],
         spacing=14, padding=ft.Padding(14, 12, 14, 24), expand=True,
     )
 

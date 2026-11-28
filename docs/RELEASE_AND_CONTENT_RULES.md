@@ -53,6 +53,7 @@ lists anything you are removing.
 
 | Task | How |
 |------|-----|
+| Change or remove the contact number | Edit `contact.whatsapp` in `content.json` (digits with country code; delete `contact` to hide the button), raise its `version`, publish |
 | Edit text | Change the file, raise its `version`, publish |
 | Add a section | New `<file>.json` with `version: 1`, add it to `menu.json`, raise the menu's version, publish |
 | Add an item | Add it with a new `id`, raise the file's version |
@@ -108,7 +109,7 @@ no release at all.
 | Release blocked 2.x users | `update_config_v2.json`: `force_update: false`; takes effect when their app next reaches the server |
 | Fix a broken download link | Correct `drive_url` and publish; blocked users get it on their next launch |
 | 1.x users | `update_config.json` stays forced and always points at a working APK |
-| Help users who are stuck | Set `help_url` (an https page) in the update files; the blocking screen shows "تواصل معنا" |
+| Help users who are stuck | Set `help_url` (an https page) in the update files; the blocking screen shows "تواصل معنا". A `https://wa.me/<number>` link works; keep it in step with `content.json` |
 
 Limits:
 

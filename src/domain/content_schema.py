@@ -144,6 +144,14 @@ def parse_content(data) -> dict:
     return data
 
 
+def whatsapp_number(content: dict) -> str:
+    """content.json's contact number, digits only with the country code, or ""
+    if it is absent or malformed (the contact button is then hidden)."""
+    contact = content.get("contact")
+    number = contact.get("whatsapp") if isinstance(contact, dict) else None
+    return number if isinstance(number, str) and re.fullmatch(r"[0-9]{8,15}", number) else ""
+
+
 def parse_city_list(data) -> list[City]:
     try:
         cities = parse_cities(data)

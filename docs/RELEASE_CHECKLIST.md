@@ -87,6 +87,8 @@ Install **without uninstalling**.
 - [ ] Every side list section opens; counting works and the progress bar moves
 - [ ] Close the app mid-count and reopen: today's progress is kept
 - [ ] Add and remove a favorite from both readers
+- [ ] Settings, "تواصل معنا": WhatsApp opens on the right number with the
+      version in the message
 - [ ] Change quick access and open each choice from Home
 - [ ] The back button goes up one level, and closes the app from Home
 - [ ] Switch to another app and back; Home shows the right next prayer

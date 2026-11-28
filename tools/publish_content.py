@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import flet as ft  # noqa: E402
 import httpx  # noqa: E402
 
-from domain.content_schema import LAYOUTS, parser_for  # noqa: E402
+from domain.content_schema import LAYOUTS, parser_for, whatsapp_number  # noqa: E402
 from domain.content_sync import CONTENT_BASE_URL, CONTENT_PREFIX  # noqa: E402
 
 SEED = ROOT / "assets" / "content" / "v2"
@@ -105,7 +105,11 @@ def check(files: dict[str, dict]) -> list[str]:
                 section, _, item = str(ref).partition("/")
                 if day not in tuple("0123456") or item not in ids.get(section, ()):
                     problems.append(f"menu.json: daily_wird {day!r} -> {ref!r} matches no item")
-        elif name != "content":
+        elif name == "content":
+            if "contact" in data and not whatsapp_number(data):
+                problems.append("content.json: contact.whatsapp must be 8-15 digits with the "
+                                "country code, no '+' or spaces")
+        else:
             if len(parsed) != len(data):
                 problems.append(f"{name}.json: {len(data) - len(parsed)} entry(ies) are invalid, "
                                 "of an unknown type or duplicated, and would be skipped")

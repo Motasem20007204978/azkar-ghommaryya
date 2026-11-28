@@ -13,7 +13,7 @@ from dataclasses import replace
 
 from core.theme import ASSETS_DIR
 from domain._storage import data_dir
-from domain.content_schema import Section, parser_for
+from domain.content_schema import Section, parser_for, whatsapp_number
 
 SEED_DIR = os.path.join(ASSETS_DIR, "content", "v2")
 CACHE_DIR_NAME = "content_cache_v2"
@@ -67,6 +67,7 @@ class ContentRepository:
         extra = _require("content")
         self.hikam = extra["hikam"]
         self.day_names = extra["day_names"]
+        self.whatsapp = whatsapp_number(extra)
 
         menu = _require("menu")
         sections = []
