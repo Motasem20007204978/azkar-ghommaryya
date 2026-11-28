@@ -2,6 +2,10 @@
 # syncing the project env just to read one value.
 VERSION := $(shell uv run --no-project python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
 
+# Named outright: make expands a recipe before running it, so a $(wildcard)
+# here would see only what existed before the build.
+STRICT_APK := build/apk/azkar_shazliyya.apk
+
 .PHONY: build-apk build-apk-clean build-aab build-strict apk-inspect apk-verify
 
 build-apk:
@@ -18,8 +22,8 @@ build-aab:
 # then verify + size-check the result.
 build-strict:
 	uv run python scripts/build_strict.py apk
-	$(MAKE) apk-verify APK=$(wildcard build/apk/*.apk)
-	$(MAKE) apk-inspect APK=$(wildcard build/apk/*.apk)
+	uv run python scripts/apk_verify.py $(STRICT_APK)
+	uv run python scripts/apk_inspect.py $(STRICT_APK)
 
 apk-inspect:
 	uv run python scripts/apk_inspect.py $(APK)

@@ -47,6 +47,8 @@ def main() -> int:
             shutil.copy2(src, dst)
 
     out_dir = ROOT / "build" / target
+    # Never leave an earlier build where the checks would find it.
+    shutil.rmtree(out_dir, ignore_errors=True)
     try:
         subprocess.run(
             [

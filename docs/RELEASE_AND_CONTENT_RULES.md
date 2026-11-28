@@ -64,8 +64,11 @@ The menu needs at least one section. A new *kind* of screen needs a new APK.
 
 ## Controlling releases
 
+Follow [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for every release; it has
+the full steps and the tests to run on a phone. In short:
+
 1. Raise the version (rule 8).
-2. `make build-strict` with the release signing variables set.
+2. Build with `scripts/build_strict.py` and verify (checklist, step 3).
 3. Install the APK over the previous version on a phone. Check favorites, quick
    access and prayer location.
 4. Host the APK on the download page and install it again from that link.
@@ -139,7 +142,7 @@ Limits:
 ## Open before releasing 2.0.0
 
 - [ ] Keystore and password backed up
-- [ ] APK built (`make build-strict`) and its size checked
+- [ ] APK built, verified and its size checked (see the checklist)
 - [ ] Installs over 1.0.1 on a phone (confirms the signing key)
 - [ ] On a 1.0.1 phone: can the back button dismiss the forced dialog?
 - [ ] Content published (`v2/`)
