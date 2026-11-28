@@ -19,6 +19,7 @@ from domain.location import LocationRepository
 from domain.prayer import PrayerSchedule
 from domain.content import ContentRepository
 from domain import daily_progress
+from domain.legacy_cleanup import remove_1x_cache
 
 from domain.favorites import FavoritesRepository
 from domain.tasbih_stats import TasbihStatsRepository
@@ -48,6 +49,7 @@ class AppState:
     """Holds the domain services every screen needs."""
 
     def __init__(self):
+        remove_1x_cache()
         self.favorites = FavoritesRepository()
         self.tasbih_stats = TasbihStatsRepository()
         self.quick_access = QuickAccessRepository()

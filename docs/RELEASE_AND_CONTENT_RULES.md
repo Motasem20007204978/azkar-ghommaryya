@@ -31,6 +31,7 @@ The publish script enforces 1, 2, 4 and 5. The others are yours.
 | A required update replaces the whole app with a blocking screen | Stays blocked offline. Only the required version is saved, never the link |
 | New content is applied on the way into Home | Reading and counting are not interrupted |
 | Damaged data files are renamed `*.corrupt` and reset; saves are atomic | A bad file cannot stop the app from starting |
+| 1.x downloaded content and its sync record are deleted on launch | User data (favorites, quick access, location, theme, tasbih counts) is kept |
 | APK without x86_64 | Smaller download; x86 devices and some emulators cannot install it |
 
 ## Controlling content
