@@ -122,7 +122,8 @@ kind of screen does.
   (so it holds offline), and unblock after the update is installed or the flag
   is set back to `false`.
 - **1.x** can only show their old dialog without a "later" button, once per
-  launch. 1.0.0 has no update dialog at all.
+  launch. Most 1.0.0 builds check an old address that no longer
+  answers, so they never see a dialog.
 
 ## One-time setup
 

@@ -26,11 +26,6 @@ from updater._version_checker import ReleaseMetadata, VersionChecker
 #    "force_update": false, "release_notes": "..."}
 UPDATE_CONFIG_URL = content_url("update")
 
-# 1.0.0 was signed with a different certificate, so Android refuses to install
-# a newer APK over it.
-REINSTALL_NOTE = "احذف التطبيق من هاتفك أولاً، ثم ثبّت النسخة الجديدة."
-
-
 class UpdateController:
     def __init__(self, page: ft.Page, config_url: str = UPDATE_CONFIG_URL,
                  on_required_change=lambda: None) -> None:
@@ -110,12 +105,6 @@ class UpdateController:
             content.append(
                 ft.Text(meta.release_notes, size=FS.BODY, color=t.text_on_page, font_family=AR_FONT,
                         text_align=ft.TextAlign.CENTER, style=ft.TextStyle(height=1.6))
-            )
-        if local_version == "1.0.0":
-            content.append(
-                ft.Text(REINSTALL_NOTE, size=FS.BODY, weight=ft.FontWeight.BOLD, color=tint,
-                        font_family=AR_FONT, text_align=ft.TextAlign.CENTER,
-                        style=ft.TextStyle(height=1.6))
             )
         content.append(
             ft.Text(
