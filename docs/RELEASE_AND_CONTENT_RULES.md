@@ -101,14 +101,20 @@ Limits:
 - The bucket keys can change any text, block every user, or repoint the update
   button. Keep them in `aws configure` on your machine only. If they may have
   leaked, replace them in the Hetzner console.
-- **Bucket versioning is not enabled** (checked 2026-11-28), so an overwritten
-  file cannot be restored from the bucket. Content can be recovered from git;
-  the two update files cannot. To enable it:
+- **Bucket versioning is enabled** (2026-11-28), so an overwritten or deleted
+  file can be restored. Uploads made before that date have no history beyond the
+  copy that was live then (its version id is `null`).
   ```bash
-  aws s3api put-bucket-versioning --bucket azkar-bucket \
-    --versioning-configuration Status=Enabled \
-    --endpoint-url https://hel1.your-objectstorage.com
+  EP=https://hel1.your-objectstorage.com
+  # list the stored copies of a file
+  aws s3api list-object-versions --bucket azkar-bucket --prefix update.json --endpoint-url $EP
+  # download one of them, check it, then upload it again
+  aws s3api get-object --bucket azkar-bucket --key update.json --version-id <ID> restored.json --endpoint-url $EP
+  aws s3 cp restored.json s3://azkar-bucket/update.json --acl public-read --endpoint-url $EP
   ```
+  A restored **content** file must still get a higher `version` before you upload
+  it, or phones that took the newer one will keep it (see "Undo a mistake").
+  Never restore over a root content file.
 
 ## Open before releasing 2.0.0
 

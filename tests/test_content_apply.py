@@ -2,11 +2,14 @@
 on Home, either at once or when they next get there.
 """
 import asyncio
+import json
 
+import httpx
 import pytest
 
 import main as app_main
 from domain import content_sync
+from domain.content import SEED_DIR
 
 
 class _Page:
@@ -78,3 +81,32 @@ def test_update_applies_at_once_on_home(started):
     shown = page.views[-1]
     page.run("_sync_content")
     assert len(reloads) == 1 and page.views[-1] is not shown
+
+
+def test_content_downloaded_while_reading_survives_closing_and_going_offline(user_data, monkeypatch):
+    """The real sync: only the screen refresh is deferred, not the saving."""
+    with open(f"{SEED_DIR}/ahzab.json", encoding="utf-8") as f:
+        items = json.load(f)["data"]
+    items[0]["title"] = "عنوان جديد"
+    online = {"ahzab": {"version": 2, "data": items}}
+
+    def _server(request):
+        name = request.url.path.rsplit("/", 1)[-1].removesuffix(".json")
+        if online is None:
+            raise httpx.ConnectError("offline")
+        return httpx.Response(200, json=online[name]) if name in online else httpx.Response(404)
+
+    real = httpx.AsyncClient
+    monkeypatch.setattr(content_sync.httpx, "AsyncClient",
+                        lambda: real(transport=httpx.MockTransport(_server)))
+
+    page = _Page()
+    app_main.main(page)
+    page.run("_load_app")
+    page.go_to("/item")          # reading
+    page.run("_sync_content")    # downloaded now, not yet shown
+
+    online = None                # closed from the reading screen, then offline
+    relaunched = app_main.AppState()
+    assert relaunched.content.sections_by_id["ahzab"].items[0]["title"] == "عنوان جديد"
+    assert asyncio.run(content_sync.sync_all()) is False
