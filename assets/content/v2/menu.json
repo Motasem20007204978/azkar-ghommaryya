@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "data": {
+    "schema": 1,
+    "sections": [
+      {
+        "id": "azkar",
+        "title": "الأَذْكَارُ",
+        "menu_title": "الأذكار",
+        "icon": "AUTO_STORIES_OUTLINED",
+        "file": "azkar",
+        "layout": "cards",
+        "quick_access": true
+      },
+      {
+        "id": "awrad",
+        "title": "الأَوْرَادُ",
+        "menu_title": "الأوراد",
+        "icon": "COLLECTIONS_BOOKMARK_OUTLINED",
+        "file": "awrad",
+        "layout": "cards",
+        "quick_access": true,
+        "item_icon": "MENU_BOOK_ROUNDED"
+      },
+      {
+        "id": "adiya",
+        "title": "الأَدْعِيَةُ",
+        "menu_title": "الأدعية",
+        "icon": "FRONT_HAND_OUTLINED",
+        "file": "adiya",
+        "layout": "numbered",
+        "quick_access": false,
+        "header": "أَدْعِيَةٌ مَأْثُورَةٌ لِأَحْوَالِ الْيَوْمِ وَاللَّيْلَةِ",
+        "ornament": true
+      },
+      {
+        "id": "ahzab",
+        "title": "الأَحْزَابُ وَالْوَظَائِفُ",
+        "menu_title": "الأحزاب",
+        "icon": "BOOKMARKS_OUTLINED",
+        "file": "ahzab",
+        "layout": "numbered",
+        "quick_access": true,
+        "header": "أَحْزَابٌ وَوَظَائِفُ مَأْثُورَةٌ لِلْمُدَاوَمَةِ",
+        "fav_title": "الأحزاب والوظائف"
+      }
+    ],
+    "daily_wird": {
+      "0": "awrad/wird_wazifa_shadhiliyya",
+      "1": "awrad/wird_ithnayn",
+      "2": "awrad/wird_wazifa_shadhiliyya",
+      "3": "awrad/wird_wazifa_shadhiliyya",
+      "4": "awrad/wird_khamis",
+      "5": "awrad/wird_jumua",
+      "6": "awrad/wird_sabt"
+    }
+  }
+}

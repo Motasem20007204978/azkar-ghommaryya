@@ -1,7 +1,11 @@
-"""FavoritesRepository — persists saved dhikr/dua items via a JSON file."""
+"""FavoritesRepository — the user's saved content items, as references only.
+
+A favorite is (side list section id, item id): no text or title is copied, so
+it always shows the current content and isn't shown once the item is gone. The
+reference itself is kept, so an item that is only temporarily unavailable
+comes back.
+"""
 from __future__ import annotations
-import hashlib
-import json
 import os
 
 from domain._storage import JsonStore, data_dir
@@ -17,51 +21,19 @@ class FavoritesRepository:
         return self._store
 
     @staticmethod
-    def key_for(text: str) -> str:
-        return hashlib.md5(text.encode("utf-8")).hexdigest()[:12]
+    def _key(section_id: str, item_id: str) -> str:
+        return f"{section_id}/{item_id}"
 
-    @staticmethod
-    def key_for_items(items: list[dict]) -> str:
-        """Key for a whole dhikr session (a list of {text, count} items) —
-        e.g. an azkar-menu reader with many separately-counted sentences,
-        favorited as one unit rather than losing all-but-one sentence."""
-        canon = json.dumps(
-            [{"text": i["text"], "count": i["count"]} for i in items],
-            sort_keys=True, ensure_ascii=False,
-        )
-        return hashlib.md5(canon.encode("utf-8")).hexdigest()[:12]
+    def is_favorite(self, section_id: str, item_id: str) -> bool:
+        return self._s().exists(self._key(section_id, item_id))
 
-    def is_favorite(self, text: str) -> bool:
-        return self._s().exists(self.key_for(text))
-
-    def is_favorite_items(self, items: list[dict]) -> bool:
-        return self._s().exists(self.key_for_items(items))
-
-    def toggle(self, text: str, source: str, label: str,
-               kind: str | None = None, ref_id: str | None = None) -> bool:
-        """Add if absent, remove if present. Returns True when now a favourite.
-
-        `kind`/`ref_id` (e.g. kind="awrad", ref_id="wird_sabt") let the
-        favorites screen reopen the original reader instead of a synthetic
-        tap-counter; omit for content types without a dedicated reader.
-        """
-        k, s = self.key_for(text), self._s()
-        if s.exists(k):
-            s.delete(k)
+    def toggle(self, section_id: str, item_id: str) -> bool:
+        """Add if absent, remove if present. Returns True when now a favourite."""
+        key, s = self._key(section_id, item_id), self._s()
+        if s.exists(key):
+            s.delete(key)
             return False
-        s.put(k, text=text, source=source, label=label, kind=kind, ref_id=ref_id)
-        return True
-
-    def toggle_items(self, items: list[dict], source: str, label: str) -> bool:
-        """Same as toggle(), but for a whole dhikr session's items (each
-        {text, count}, its repeat counter preserved) as a single favorite —
-        see key_for_items. Add if absent, remove if present."""
-        k, s = self.key_for_items(items), self._s()
-        if s.exists(k):
-            s.delete(k)
-            return False
-        stored_items = [{"text": i["text"], "count": i["count"]} for i in items]
-        s.put(k, items=stored_items, source=source, label=label, kind=None, ref_id=None)
+        s.put(key, kind=section_id, ref_id=item_id)
         return True
 
     def remove(self, key: str):
@@ -71,9 +43,50 @@ class FavoritesRepository:
 
     def all(self) -> list[dict]:
         s = self._s()
-        return [dict(s.get(k), key=k) for k in s.keys()]
+        # Keys without "/" are 1.x records that matched no content.
+        return [dict(s.get(k), key=k) for k in s.keys() if "/" in k]
 
     def clear_all(self):
         s = self._s()
         for k in list(s.keys()):
             s.delete(k)
+
+    # ── 1.x records ─────────────────────────────────────────────────
+
+    def migrate(self, content) -> None:
+        """Turn 1.x records, which copied the text, into references. A record
+        that matches no current item is left in the file untouched."""
+        s = self._s()
+        for old_key in [k for k in s.keys() if "/" not in k]:
+            ref = _find(content, s.get(old_key))
+            if ref:
+                if not s.exists(self._key(*ref)):
+                    s.put(self._key(*ref), kind=ref[0], ref_id=ref[1])
+                s.delete(old_key)
+
+
+def _find(content, record: dict) -> tuple[str, str] | None:
+    kind, ref_id = record.get("kind"), record.get("ref_id")
+    if kind and ref_id and content.item(kind, ref_id):
+        return kind, ref_id
+
+    items = [(s.id, i) for s in content.sections for i in s.items]
+    lines = record.get("items")
+    if lines:  # a whole tap-count session
+        wanted = [(x.get("text"), x.get("count")) for x in lines]
+        for section_id, item in items:
+            if [(x["text"], x["count"]) for x in item.get("items") or []] == wanted:
+                return section_id, item["id"]
+        # The lines changed since: fall back to the title it was saved under
+        # (the screen title, or the quick access label).
+        label = record.get("label")
+        for section_id, item in items:
+            if item["type"] == "counter" and label in (
+                    item["title"], item.get("short_title", "").replace("\n", " ")):
+                return section_id, item["id"]
+        return None
+
+    for section_id, item in items:
+        if item.get("body") and item["body"] == record.get("text"):
+            return section_id, item["id"]
+    return None

@@ -17,10 +17,14 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from domain.content_sync import CONTENT_BASE_URL, CONTENT_URLS  # noqa: E402
+from domain.content import load_file  # noqa: E402
+from domain.content_schema import parser_for  # noqa: E402
+from domain.content_sync import CONTENT_BASE_URL, content_url  # noqa: E402
 from updater.update_controller import UPDATE_CONFIG_URL  # noqa: E402
 
 TIMEOUT = 10.0
+# 2.x and 1.x installs each read their own update file.
+UPDATE_URLS = [UPDATE_CONFIG_URL, f"{CONTENT_BASE_URL}/update.json"]
 UPDATE_KEYS = {"latest_version_code", "latest_version_name", "force_update"}
 
 
@@ -46,19 +50,25 @@ def test_base_url_is_https():
     assert CONTENT_BASE_URL.startswith("https://")
 
 
-@pytest.mark.parametrize("section,url", sorted(CONTENT_URLS.items()))
-def test_content_file_is_public_and_valid(client, section, url):
+# The files the bundled menu names, plus the menu and the two fixed files.
+NAMES = ["menu", "content", "cities", *(s.file for s in load_file("menu")[1].sections)]
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_content_file_is_public_and_valid(client, name):
+    url = content_url(name)
     resp = client.get(url)
     assert resp.status_code == 200, f"{url} -> {resp.status_code} (403 = not public/uploaded)"
 
     envelope = resp.json()  # same envelope content_sync._sync_section parses
     assert isinstance(int(envelope["version"]), int)
-    assert envelope["data"], f"{section}: empty 'data'"
+    parser_for(name)(envelope["data"])  # raises if the app would reject it
 
 
-def test_update_json_is_public_and_valid(client):
-    resp = client.get(UPDATE_CONFIG_URL)
-    assert resp.status_code == 200, f"{UPDATE_CONFIG_URL} -> {resp.status_code}"
+@pytest.mark.parametrize("url", UPDATE_URLS)
+def test_update_json_is_public_and_valid(client, url):
+    resp = client.get(url)
+    assert resp.status_code == 200, f"{url} -> {resp.status_code}"
 
     cfg = resp.json()
     missing = UPDATE_KEYS - cfg.keys()
@@ -66,9 +76,10 @@ def test_update_json_is_public_and_valid(client):
     assert int(cfg["latest_version_code"]) >= 1
 
 
-def test_update_download_link_responds(client):
-    resp = client.get(UPDATE_CONFIG_URL)
-    assert resp.status_code == 200, f"{UPDATE_CONFIG_URL} -> {resp.status_code}; can't read the download link"
+@pytest.mark.parametrize("config_url", UPDATE_URLS)
+def test_update_download_link_responds(client, config_url):
+    resp = client.get(config_url)
+    assert resp.status_code == 200, f"{config_url} -> {resp.status_code}; can't read the download link"
     cfg = resp.json()
     url = cfg.get("drive_url") or cfg.get("download_url")
     if not url:

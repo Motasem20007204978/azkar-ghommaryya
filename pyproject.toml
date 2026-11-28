@@ -1,6 +1,6 @@
 [project]
 name = "azkar-app"
-version = "1.1.0"
+version = "2.0.0"
 description = "أذكار وأوراد الطريقة الشاذلية العلية"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -54,7 +54,7 @@ artifact = "azkar_shazliyya"
 # Android versionCode — bump alongside [project].version and
 # core.app_info.APP_VERSION_CODE on every release (the in-app updater
 # compares against this int to break same-version-string ties).
-build_number = 2003
+build_number = 2004
 
 [tool.flet.app]
 module = "main"
@@ -100,7 +100,8 @@ image = "splash.png"
 
 [tool.flet.android]
 split_per_abi = false
-target_arch = ["arm64-v8a", "armeabi-v7a", "x86_64"]
+# No x86_64: it is only emulators and a few Chromebooks, and it added ~47 MB.
+target_arch = ["arm64-v8a", "armeabi-v7a"]
 adaptive_icon_background = "#123817"
 
 [tool.flet.android.compile]

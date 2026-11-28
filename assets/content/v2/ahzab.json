@@ -3,6 +3,7 @@
   "data": [
     {
       "id": "tawassul",
+      "type": "text",
       "title": "حِزْبُ التَّوَسُّلِ",
       "poem_title": "تَوَجُّهُ حِزْبِ التَّوَسُّلِ",
       "poem": [
@@ -36,6 +37,7 @@
     },
     {
       "id": "tawhid",
+      "type": "text",
       "title": "حِزْبُ التَّوْحِيدِ",
       "poem_title": null,
       "poem": [],
@@ -44,6 +46,7 @@
     },
     {
       "id": "bahr",
+      "type": "text",
       "title": "حِزْبُ الْبَحْرِ",
       "poem_title": null,
       "poem": [],
@@ -52,6 +55,7 @@
     },
     {
       "id": "nasr",
+      "type": "text",
       "title": "حِزْبُ النَّصْرِ",
       "poem_title": null,
       "poem": [],
@@ -60,6 +64,7 @@
     },
     {
       "id": "tawhid_wazifa",
+      "type": "text",
       "title": "وَظِيفَةُ حِزْبِ التَّوْحِيدِ",
       "poem_title": "الصَّلَاةُ عَلَى النَّبِيِّ ﷺ",
       "poem": [
@@ -81,6 +86,7 @@
     },
     {
       "id": "ziyarat_haram",
+      "type": "text",
       "title": "وَظِيفَةُ الزِّيَارَةِ لِلْحَرَمِ النَّبَوِيِّ",
       "poem_title": null,
       "poem": [],
@@ -89,6 +95,7 @@
     },
     {
       "id": "fatiha_wazifa",
+      "type": "text",
       "title": "وَظِيفَةُ الْفَاتِحَةِ",
       "poem_title": null,
       "poem": [],
@@ -97,6 +104,7 @@
     },
     {
       "id": "istighfar_wazifa",
+      "type": "text",
       "title": "وَظِيفَةُ الِاسْتِغْفَارِ",
       "poem_title": null,
       "poem": [],
@@ -105,6 +113,7 @@
     },
     {
       "id": "lutf",
+      "type": "text",
       "title": "حِزْبُ اللُّطْفِ",
       "poem_title": null,
       "poem": [],

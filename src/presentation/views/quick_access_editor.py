@@ -5,6 +5,7 @@ import flet as ft
 from core import theme
 from core.theme import FS, AR_FONT
 from data.quick_access import build_catalog
+from presentation.controls.content_nav import icon
 from presentation.controls.nav import build_top_bar, go
 
 _MAX = 6
@@ -40,7 +41,7 @@ def build(page: ft.Page, app) -> ft.View:
     chips: dict[str, dict] = {}
 
     def _chip_refs(entry: dict) -> dict:
-        icon_ctrl = ft.Icon(entry["icon"], size=22)
+        icon_ctrl = ft.Icon(icon(entry["icon"]), size=22)
         icon_badge = ft.Container(
             content=icon_ctrl, width=46, height=46, border_radius=23,
             alignment=ft.Alignment.CENTER,

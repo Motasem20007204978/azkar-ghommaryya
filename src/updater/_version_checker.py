@@ -6,8 +6,6 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
-import httpx
-
 from core.app_info import APP_VERSION, APP_VERSION_CODE
 
 _REQUEST_TIMEOUT = 5.0
@@ -41,6 +39,8 @@ class VersionChecker:
         return APP_VERSION_CODE
 
     async def fetch_metadata(self) -> ReleaseMetadata:
+        import httpx  # lazy: startup imports this module via forced_update
+
         # follow_redirects: httpx doesn't follow redirects by default, so an
         # http->https or www redirect on the server would otherwise turn into
         # an empty body / JSONDecodeError further down.

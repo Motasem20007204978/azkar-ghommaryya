@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 
 from domain._storage import JsonStore, data_dir
-from data.quick_access import DEFAULT_QUICK_ACCESS_IDS
+from data.quick_access import DEFAULT_QUICK_ACCESS_IDS, migrate_id
 
 
 class QuickAccessRepository:
@@ -27,7 +27,7 @@ class QuickAccessRepository:
         if not s.exists("selection"):
             return list(DEFAULT_QUICK_ACCESS_IDS)
         ids = s.get("selection").get("ids", [])
-        return ids or list(DEFAULT_QUICK_ACCESS_IDS)
+        return [migrate_id(i) for i in ids] or list(DEFAULT_QUICK_ACCESS_IDS)
 
     def set_ids(self, ids: list[str]):
         self._s().put("selection", ids=list(ids))

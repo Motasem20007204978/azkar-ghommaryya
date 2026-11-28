@@ -8,34 +8,15 @@ import flet as ft
 from core import theme
 from core.app_info import APP_NAME
 from core.theme import FS, AR_FONT, image_asset
+from presentation.controls.content_nav import icon, open_item, open_section
 from presentation.controls.nav import build_nav_bar, go
 from presentation.controls.cards import PrayerCard, WirdCard, HikmaCard
 
 from data.quick_access import build_catalog, catalog_by_id
 
-# Ported from app/presentation/widgets/drawer.py (_MENU_ITEMS).
-_DRAWER_ITEMS = [
-    ("الأذكار", "/azkar_menu", ft.Icons.AUTO_STORIES_OUTLINED),
-    ("الأوراد", "/awrad_menu", ft.Icons.COLLECTIONS_BOOKMARK_OUTLINED),
-    ("الأدعية", "/adiya", ft.Icons.FRONT_HAND_OUTLINED),
-    ("الأحزاب", "/ahzab", ft.Icons.BOOKMARKS_OUTLINED),
-]
-
-# Sunday=0 .. Saturday=6, matching prayer.py's day-index convention.
-_DAY_AWRAD_ID = {
-    0: "wird_wazifa_shadhiliyya",  # Sunday
-    1: "wird_ithnayn",             # Monday
-    2: "wird_wazifa_shadhiliyya",  # Tuesday
-    3: "wird_wazifa_shadhiliyya",  # Wednesday
-    4: "wird_khamis",              # Thursday
-    5: "wird_jumua",               # Friday
-    6: "wird_sabt",                # Saturday
-}
-
-
-def _today_wird_item(app):
-    day_idx = (datetime.now().weekday() + 1) % 7
-    return app.content.awrad_by_id[_DAY_AWRAD_ID[day_idx]]
+def _today_wird(app):
+    """(section_id, item) of today's wird per menu.json, or None."""
+    return app.content.daily_wird((datetime.now().weekday() + 1) % 7)
 
 
 async def _safe_close_drawer(page: ft.Page):
@@ -48,13 +29,15 @@ async def _safe_close_drawer(page: ft.Page):
         pass
 
 
-def _build_drawer(page: ft.Page) -> ft.NavigationDrawer:
+def _build_drawer(page: ft.Page, app) -> ft.NavigationDrawer:
     t = theme.active()
 
+    sections = app.content.sections
+
     def _on_change(e: ft.ControlEvent):
-        _, route, _ = _DRAWER_ITEMS[e.control.selected_index]
+        section = sections[e.control.selected_index]
         page.run_task(_safe_close_drawer, page)
-        go(page, route)
+        open_section(page, app, section.id)
 
     def _close(_=None):
         page.run_task(_safe_close_drawer, page)
@@ -87,7 +70,7 @@ def _build_drawer(page: ft.Page) -> ft.NavigationDrawer:
 
     def _destinations() -> list[ft.Control]:
         items: list[ft.Control] = []
-        for i, (label, _, icon) in enumerate(_DRAWER_ITEMS):
+        for i, section in enumerate(sections):
             if i:
                 items.append(
                     ft.Container(
@@ -98,8 +81,8 @@ def _build_drawer(page: ft.Page) -> ft.NavigationDrawer:
                 )
             items.append(
                 ft.NavigationDrawerDestination(
-                    icon=ft.Icon(icon, color=t.accent, size=25),
-                    label=ft.Text(label, size=FS.TITLE, weight=ft.FontWeight.BOLD, color=t.text_primary,
+                    icon=ft.Icon(icon(section.icon), color=t.accent, size=25),
+                    label=ft.Text(section.menu_title, size=FS.TITLE, weight=ft.FontWeight.BOLD, color=t.text_primary,
                                   font_family=AR_FONT, text_align=ft.TextAlign.RIGHT),
                 )
             )
@@ -129,26 +112,13 @@ def _quick_card(entry: dict, page: ft.Page, app) -> ft.Control:
     t = theme.active()
 
     def _on_click(_=None):
-        if "session_attr" in entry:
-            session = getattr(app, entry["session_attr"])
-            app.pending_reader = (session, entry["title"], "/home")
-            go(page, "/reader")
-        elif "awrad_id" in entry:
-            app.pending_awrad = app.content.awrad_by_id[entry["awrad_id"]]
-            app.pending_awrad_back = "/home"
-            go(page, "/awrad_reader")
-        elif "ahzab_id" in entry:
-            app.pending_hizb = app.content.ahzab_by_id[entry["ahzab_id"]]
-            app.pending_hizb_back = "/home"
-            go(page, "/ahzab_reader")
-        else:
-            go(page, entry["route"])
+        open_item(page, app, entry["section_id"], entry["item_id"], "/home")
 
     return ft.Container(
         content=ft.Column(
             [
                 ft.Container(
-                    content=ft.Icon(entry["icon"], color=t.accent, size=22),
+                    content=ft.Icon(icon(entry["icon"]), color=t.accent, size=22),
                     width=44, height=44, border_radius=22,
                     bgcolor=ft.Colors.with_opacity(0.16, t.accent),
                     alignment=ft.Alignment.CENTER,
@@ -212,7 +182,10 @@ def build(page: ft.Page, app) -> ft.View:
         h_text, h_chapter = hikam[day_idx % len(hikam)]
         hikma_card.update(text=h_text, source=h_chapter)
 
-        wird_card.update(wird_name=_today_wird_item(app)["title"])
+        wird = _today_wird(app)
+        wird_card.control.visible = wird is not None
+        if wird:
+            wird_card.update(wird_name=wird[1]["title"])
 
         lbl_date.value = sched.today_full_label()
 
@@ -276,7 +249,7 @@ def build(page: ft.Page, app) -> ft.View:
 
     view = ft.View(
         route="/home",
-        drawer=_build_drawer(page),
+        drawer=_build_drawer(page, app),
         controls=[
             header,
             body,
@@ -322,7 +295,7 @@ def build(page: ft.Page, app) -> ft.View:
 
 
 def _open_wird(page: ft.Page, app):
-    """Open today's assigned awrad item as full-text prose, back arrow to home."""
-    app.pending_awrad = _today_wird_item(app)
-    app.pending_awrad_back = "/home"
-    go(page, "/awrad_reader")
+    """Open today's assigned wird, back arrow to home."""
+    wird = _today_wird(app)
+    if wird:
+        open_item(page, app, wird[0], wird[1]["id"], "/home")

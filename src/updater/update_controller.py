@@ -10,21 +10,21 @@ Wired from main.py: fired as a background task right after the first
 route is pushed, same pattern as domain.content_sync.
 """
 from __future__ import annotations
-import asyncio
 
 import flet as ft
 
 from core import theme
 from core.theme import FS, AR_FONT
-from domain.content_sync import CONTENT_BASE_URL
+from domain.content_sync import content_url
+from updater import forced_update
 from updater._version_checker import ReleaseMetadata, VersionChecker
 
-# Served from our own server next to the content JSON
-# (domain.content_sync.CONTENT_BASE_URL), shaped like:
-#   {"latest_version_code": 2003, "latest_version_name": "1.1.0",
+# Served next to the v2 content, shaped as below. The update.json at the bucket
+# root belongs to 1.x installs, so the two can be forced independently.
+#   {"latest_version_code": 2004, "latest_version_name": "2.0.0",
 #    "drive_url": "https://drive.google.com/file/d/<FILE_ID>/view",
 #    "force_update": false, "release_notes": "..."}
-UPDATE_CONFIG_URL = f"{CONTENT_BASE_URL}/update.json"
+UPDATE_CONFIG_URL = content_url("update")
 
 # 1.0.0 was signed with a different certificate, so Android refuses to install
 # a newer APK over it.
@@ -32,29 +32,36 @@ REINSTALL_NOTE = "احذف التطبيق من هاتفك أولاً، ثم ثب
 
 
 class UpdateController:
-    def __init__(self, page: ft.Page, config_url: str = UPDATE_CONFIG_URL) -> None:
+    def __init__(self, page: ft.Page, config_url: str = UPDATE_CONFIG_URL,
+                 on_required_change=lambda: None) -> None:
         self._page = page
         self._checker = VersionChecker(config_url)
-        self._dismissed = asyncio.Event()
+        # Called when a required update starts or stops applying, so the app
+        # can rebuild into (or out of) the blocking screen.
+        self._on_required_change = on_required_change
 
     async def check_and_prompt(self) -> None:
-        """Never raises — a missing network, a bad config URL, or malformed
-        JSON all just mean "no update prompt this time" (same convention as
-        domain.content_sync.sync_all)."""
+        """Never raises for fetch problems — a missing network, a bad config
+        URL, or malformed JSON all just mean "no change this time" (same
+        convention as domain.content_sync.sync_all). A required update already
+        recorded therefore stays in force offline."""
         try:
             local_version = self._checker.get_local_version()
             metadata = await self._checker.fetch_metadata()
         except Exception:
             return
 
-        if not self._checker.is_update_available(local_version, metadata):
+        available = self._checker.is_update_available(local_version, metadata)
+        if available and metadata.force_update:
+            forced_update.save(metadata)
+            self._on_required_change()
             return
 
-        await self._show_update_dialog(local_version, metadata)
-        if metadata.force_update:
-            # Block the caller until the dialog is actually dismissed, so
-            # main.py can await this before letting the user into the app.
-            await self._dismissed.wait()
+        if forced_update.pending():
+            forced_update.clear()
+            self._on_required_change()
+        if available:
+            await self._show_update_dialog(local_version, metadata)
 
     async def _show_update_dialog(self, local_version: str, meta: ReleaseMetadata) -> None:
         t = theme.active()
@@ -129,28 +136,19 @@ class UpdateController:
                 padding=ft.Padding(24, 12, 24, 12),
             ),
         )
-        actions = []
-        if meta.force_update:
-            # Sole button goes in the body, not `actions`: when actions don't
-            # fit one row (narrow phone / large font scale) Flutter stacks
-            # them end-aligned, ignoring actions_alignment. The Column
-            # centres it at any width.
-            update_btn.width = 180
-            content.append(update_btn)
-        else:
-            actions.append(update_btn)
-            actions.append(
-                ft.TextButton(
-                    content=ft.Text("لاحقاً", font_family=AR_FONT, size=FS.BODY,
-                                     color=t.text_on_page),
-                    on_click=lambda e: self._close_dialog(),
-                    style=ft.ButtonStyle(
-                        side=ft.BorderSide(1, border),
-                        shape=ft.RoundedRectangleBorder(radius=12),
-                        padding=ft.Padding(20, 12, 20, 12),
-                    ),
-                )
-            )
+        actions = [
+            update_btn,
+            ft.TextButton(
+                content=ft.Text("لاحقاً", font_family=AR_FONT, size=FS.BODY,
+                                 color=t.text_on_page),
+                on_click=lambda e: self._page.pop_dialog(),
+                style=ft.ButtonStyle(
+                    side=ft.BorderSide(1, border),
+                    shape=ft.RoundedRectangleBorder(radius=12),
+                    padding=ft.Padding(20, 12, 20, 12),
+                ),
+            ),
+        ]
 
         dialog = ft.AlertDialog(
             modal=True,
@@ -168,7 +166,7 @@ class UpdateController:
                 ),
             ),
             actions=actions,
-            content_padding=ft.Padding(22, 24, 22, 20 if meta.force_update else 8),
+            content_padding=ft.Padding(22, 24, 22, 8),
             actions_padding=ft.Padding(22, 4, 22, 20),
             actions_alignment=ft.MainAxisAlignment.CENTER,
         )
@@ -179,11 +177,6 @@ class UpdateController:
         # The ENTIRE "download" step from the app's point of view — Drive's
         # own share page (opened in the OS browser/Drive app) handles the
         # actual download and its own progress UI; the app never touches
-        # the APK file. The dialog stays open either way (optional or
-        # force) after this — only "لاحقاً" (later, optional-only) closes
-        # it, so the user can come back to it after installing.
+        # the APK file. The dialog stays open after this — only "لاحقاً"
+        # closes it, so the user can come back to it after installing.
         await ft.UrlLauncher().launch_url(meta.drive_url)
-
-    def _close_dialog(self) -> None:
-        self._page.pop_dialog()
-        self._dismissed.set()

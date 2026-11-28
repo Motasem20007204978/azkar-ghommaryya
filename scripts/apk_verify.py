@@ -37,12 +37,15 @@ BANNED = [
     "config.json",  # local dev config, not app content
 ]
 
+# Python's own stdlib ships venv activation templates under scripts/.
+ALLOWED = ["*/stdlib.zip/venv/scripts/*"]
+
 # Runtime deps this app actually needs — build fails loudly if any is absent,
 # which would mean packaging silently dropped something required.
 REQUIRED_MARKERS = [
     "*adhanpy*",
     "*httpx*",
-    "*main.py",
+    "*app.zip/main.py*",  # main.pyc when [tool.flet.android.compile] is on
 ]
 
 
@@ -115,6 +118,8 @@ def main() -> int:
 
     for entry_path, entry_bytes in iter_entries(args.archive.read_bytes(), args.archive.name):
         seen_paths.append(entry_path)
+        if any(fnmatch.fnmatch(entry_path, pattern) for pattern in ALLOWED):
+            continue
         for pattern in BANNED:
             if fnmatch.fnmatch(entry_path, pattern) or fnmatch.fnmatch(
                 "/" + entry_path.split("/", 1)[-1], pattern

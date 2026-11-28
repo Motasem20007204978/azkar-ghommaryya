@@ -1,22 +1,22 @@
-"""ContentRepository — loads the app's Quranic/dhikr content from JSON.
+"""ContentRepository — loads the side list and its content from JSON.
 
-Each of the 7 sections (ahzab, azkar, adiya, awrad, muaqqibat, wird, content)
-is read from data_dir()/content_cache/{section}.json if a synced copy exists
-there, else from the bundled assets/content/{section}.json seed shipped with
-the app. See content_sync.py for how the cache gets populated.
+menu.json lists the sections and names one file per section; content.json and
+cities.json hold the rest. Each file exists as a bundled seed
+(assets/content/v2/) and possibly a synced copy (data_dir()/content_cache_v2/,
+see content_sync.py). The valid copy with the higher "version" wins, so a bad
+download never hides the seed and an app update never loses to a stale cache.
 """
 from __future__ import annotations
 import json
 import os
+from dataclasses import replace
 
 from core.theme import ASSETS_DIR
-from data.cities import DEFAULT_CITY_ID, City, parse_cities
 from domain._storage import data_dir
+from domain.content_schema import Section, parser_for
 
-SEED_DIR = os.path.join(ASSETS_DIR, "content")
-CACHE_DIR_NAME = "content_cache"
-
-SECTIONS = ("ahzab", "azkar", "adiya", "awrad", "muaqqibat", "wird", "content", "cities")
+SEED_DIR = os.path.join(ASSETS_DIR, "content", "v2")
+CACHE_DIR_NAME = "content_cache_v2"
 
 
 def cache_dir() -> str:
@@ -25,70 +25,66 @@ def cache_dir() -> str:
     return d
 
 
-def _load_section(name: str) -> dict:
-    cached_path = os.path.join(cache_dir(), f"{name}.json")
-    path = cached_path if os.path.exists(cached_path) else os.path.join(SEED_DIR, f"{name}.json")
-    with open(path, "r", encoding="utf-8") as f:
-        envelope = json.load(f)
-    return envelope["data"]
+def _read(path: str, parse):
+    """(version, parsed data) or None if the file is missing or invalid."""
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            envelope = json.load(f)
+        return int(envelope["version"]), parse(envelope["data"])
+    except (OSError, KeyError, TypeError, ValueError, AttributeError):
+        return None
 
 
-def _load_cities() -> list[City]:
-    """Synced cache if it parses to a usable list (must contain the default
-    city), else the bundled seed — a bad remote file never leaves the app
-    without locations."""
-    cached_path = os.path.join(cache_dir(), "cities.json")
-    if os.path.exists(cached_path):
-        try:
-            with open(cached_path, "r", encoding="utf-8") as f:
-                cities = parse_cities(json.load(f)["data"])
-            if any(c.id == DEFAULT_CITY_ID for c in cities):
-                return cities
-        except Exception:
-            pass
-    return parse_cities(_load_section_seed("cities"))
+def load_file(name: str):
+    """Newest valid copy of `name` as (version, data), else None. On equal
+    versions the synced copy wins."""
+    parse = parser_for(name)
+    best = None
+    for directory in (cache_dir(), SEED_DIR):
+        found = _read(os.path.join(directory, f"{name}.json"), parse)
+        if found and (best is None or found[0] > best[0]):
+            best = found
+    return best
 
 
-def _load_section_seed(name: str) -> list:
-    with open(os.path.join(SEED_DIR, f"{name}.json"), "r", encoding="utf-8") as f:
-        return json.load(f)["data"]
+def _require(name: str):
+    found = load_file(name)
+    if found is None:
+        raise RuntimeError(f"bundled {name}.json is missing or invalid")
+    return found[1]
 
 
 class ContentRepository:
-    """Holds the in-memory content for every section. Call reload() after
-    content_sync writes newer JSON into the cache dir to pick it up."""
+    """Holds the in-memory content. Call reload() after content_sync writes
+    newer JSON into the cache dir to pick it up."""
 
     def __init__(self):
         self.reload()
 
     def reload(self) -> None:
-        self.cities = _load_cities()
+        self.cities = _require("cities")
         self.cities_by_id = {c.id: c for c in self.cities}
-        ahzab = _load_section("ahzab")
-        azkar = _load_section("azkar")
-        adiya = _load_section("adiya")
-        awrad = _load_section("awrad")
-        muaqqibat = _load_section("muaqqibat")
-        wird = _load_section("wird")
-        content = _load_section("content")
+        extra = _require("content")
+        self.hikam = extra["hikam"]
+        self.day_names = extra["day_names"]
 
-        self.ahzab = ahzab
-        self.ahzab_by_id = {h["id"]: h for h in ahzab}
-        self.wird_sabah = azkar["sabah"]
-        self.wird_masaa = azkar["masaa"]
-        self.adiya = adiya
-        self.adiya_by_id = {d["id"]: d for d in adiya}
-        self.awrad = awrad
-        self.awrad_by_id = {a["id"]: a for a in awrad}
-        self.muaqqibat_fajr = muaqqibat["fajr"]
-        self.muaqqibat_dhuhr = muaqqibat["dhuhr"]
-        self.muaqqibat_asr = muaqqibat["asr"]
-        self.muaqqibat_maghrib = muaqqibat["maghrib"]
-        self.muaqqibat_isha = muaqqibat["isha"]
-        self.daily_wird = wird["daily_wird"]
-        self.wazifa_shadhiliyya = wird["wazifa_shadhiliyya"]
-        self.wird_am = wird["wird_am"]
-        self.hikam = content["hikam"]
-        self.duas = content["duas"]
-        self.jummah_sections = content["jummah_sections"]
-        self.day_names = content["day_names"]
+        menu = _require("menu")
+        sections = []
+        for section in menu.sections:
+            found = load_file(section.file)
+            # A section whose file hasn't arrived yet is simply not listed.
+            if found:
+                sections.append(replace(section, items=found[1]))
+        self.sections: list[Section] = sections
+        self.sections_by_id = {s.id: s for s in sections}
+        self._items = {(s.id, i["id"]): i for s in sections for i in s.items}
+        self._daily_wird = menu.daily_wird
+
+    def item(self, section_id: str, item_id: str) -> dict | None:
+        return self._items.get((section_id, item_id))
+
+    def daily_wird(self, day_idx: int) -> tuple[str, dict] | None:
+        """(section_id, item) for the weekday (Sunday=0), or None."""
+        ref = self._daily_wird.get(day_idx)
+        item = self.item(*ref) if ref else None
+        return (ref[0], item) if item else None

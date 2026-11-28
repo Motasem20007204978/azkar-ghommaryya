@@ -9,7 +9,7 @@ be refreshed from the server.
 | Piece | File | Role |
 | ----- | ---- | ---- |
 | City model + validation | `src/data/cities.py` | `City` dataclass, `parse_cities()` skips malformed rows |
-| City list (seed) | `assets/content/cities.json` | Bundled with the app, 42 cities |
+| City list (seed) | `assets/content/v2/cities.json` | Bundled with the app, 42 cities |
 | Loading | `src/domain/content.py` | `ContentRepository.cities`: synced cache if valid, else the seed |
 | Remote sync | `src/domain/content_sync.py` | `cities` is one more section (see `HETZNER_CONTENT_HOSTING.md`) |
 | Saved choice | `src/domain/location.py` | `LocationRepository` (`location.json`), default Gaza, `nearest_city()` |
@@ -50,11 +50,11 @@ of Awqaf offsets. Other cities use none.
 
 ### Update the list without a new APK
 
-1. Edit `assets/content/cities.json` and raise `"version"`.
+1. Edit `assets/content/v2/cities.json` and raise `"version"`.
 2. Upload it (needs `--acl public-read`):
 
    ```bash
-   aws s3 cp assets/content/cities.json s3://azkar-bucket/cities.json --acl public-read --endpoint-url https://hel1.your-objectstorage.com
+   aws s3 cp assets/content/v2/cities.json s3://azkar-bucket/v2/cities.json --acl public-read --endpoint-url https://hel1.your-objectstorage.com
    ```
 
 3. Verify: `uv run --with pytest python -m pytest tests/test_hetzner_links.py tests/test_cities.py -v`

@@ -1,14 +1,14 @@
-"""FavoritesScreen — lists saved dhikr/dua items, opens into the reader."""
+"""FavoritesScreen — the saved content items, grouped by side list section.
+Entries whose item no longer exists are not shown."""
 from __future__ import annotations
 import flet as ft
 
 from core import theme
 from core.theme import FS, AR_FONT
-from domain.dhikr import DhikrSession
-from presentation.controls.nav import build_nav_bar, build_top_bar, go
+from presentation.controls.nav import build_nav_bar, build_top_bar
+from presentation.controls.content_nav import icon, open_item
 from presentation.controls.dialogs import confirm_dialog
 from presentation.controls.list_items import ar_number
-from presentation.views.dhikr_reader import FREE_COUNT
 
 
 def build(page: ft.Page, app) -> ft.View:
@@ -16,30 +16,8 @@ def build(page: ft.Page, app) -> ft.View:
     favorites = app.favorites
     list_view = ft.ListView(spacing=22, padding=ft.Padding(16, 18, 16, 88), expand=True)
 
-    _KIND_ROUTES = {
-        "awrad": ("awrad_by_id", "pending_awrad", "pending_awrad_back", "/awrad_reader"),
-        "adiya": ("adiya_by_id", "pending_dua", "pending_dua_back", "/adiya_reader"),
-        "ahzab": ("ahzab_by_id", "pending_hizb", "pending_hizb_back", "/ahzab_reader"),
-    }
-
     def _open_item(item: dict, _=None):
-        route_info = _KIND_ROUTES.get(item.get("kind"))
-        if route_info:
-            by_id_attr, pending_attr, back_attr, route = route_info
-            content_item = getattr(app.content, by_id_attr).get(item.get("ref_id"))
-            if content_item is not None:
-                setattr(app, pending_attr, content_item)
-                setattr(app, back_attr, "/favorites")
-                go(page, route)
-                return
-        # Whole-session favorite (dhikr_reader.py's fav button): reopen with
-        # every sentence and its original repeat count intact, not a
-        # synthetic single free-tally item.
-        stored_items = item.get("items")
-        session = DhikrSession(stored_items) if stored_items else \
-            DhikrSession([{"text": item["text"], "count": FREE_COUNT}])
-        app.pending_reader = (session, item.get("label") or "المفضلة", "/favorites")
-        go(page, "/reader")
+        open_item(page, app, item["kind"], item["ref_id"], "/favorites")
 
     def _do_remove(item: dict):
         favorites.remove(item["key"])
@@ -55,21 +33,18 @@ def build(page: ft.Page, app) -> ft.View:
             on_confirm=lambda: _do_remove(item),
         )
 
-    # Section heading per favorite kind; whole-session favorites (kind None)
-    # come from the tap-counted adhkar reader.
-    _SECTIONS = {
-        "adiya": ("الأدعية", ft.Icons.FRONT_HAND_ROUNDED),
-        "ahzab": ("الأحزاب والوظائف", ft.Icons.AUTO_STORIES_ROUNDED),
-        "awrad": ("الأوراد", ft.Icons.MENU_BOOK_ROUNDED),
-        None: ("الأذكار", ft.Icons.FORMAT_LIST_NUMBERED_RTL_ROUNDED),
-    }
+    def _heading(kind: str) -> tuple:
+        section = app.content.sections_by_id[kind]
+        return (section.fav_title or section.menu_title,
+                icon(section.icon.replace("_OUTLINED", "_ROUNDED")))
+
     gold = t.accent_on_page
 
     def _row(item: dict) -> ft.Control:
         return ft.Container(
             content=ft.Row(
                 [
-                    ft.Text(item.get("label") or item.get("source") or "مفضلة",
+                    ft.Text(item["title"],
                             size=FS.TITLE, color=t.text_on_page, font_family=AR_FONT,
                             text_align=ft.TextAlign.RIGHT, rtl=True, max_lines=2,
                             overflow=ft.TextOverflow.ELLIPSIS, expand=True),
@@ -85,7 +60,7 @@ def build(page: ft.Page, app) -> ft.View:
         )
 
     def _section(kind, items: list[dict]) -> ft.Control:
-        name, icon = _SECTIONS.get(kind, _SECTIONS[None])
+        name, heading_icon = _heading(kind)
         rows: list[ft.Control] = []
         for i, item in enumerate(items):
             if i:
@@ -96,7 +71,7 @@ def build(page: ft.Page, app) -> ft.View:
             [
                 ft.Row(
                     [
-                        ft.Icon(icon, color=gold, size=20),
+                        ft.Icon(heading_icon, color=gold, size=20),
                         ft.Text(name, size=FS.BODY, weight=ft.FontWeight.BOLD, color=gold,
                                 font_family=AR_FONT, rtl=True),
                         ft.Text(ar_number(len(items)), size=FS.SMALL, color=t.text_muted_on_page,
@@ -127,8 +102,7 @@ def build(page: ft.Page, app) -> ft.View:
     def _grouped(items: list[dict]) -> list[ft.Control]:
         groups: dict = {}
         for item in items:
-            kind = item.get("kind") if item.get("kind") in _SECTIONS else None
-            groups.setdefault(kind, []).append(item)
+            groups.setdefault(item["kind"], []).append(item)
         return [_section(kind, group) for kind, group in groups.items()]
 
     _empty_state = ft.Container(
@@ -156,7 +130,12 @@ def build(page: ft.Page, app) -> ft.View:
     body = ft.Container(content=list_view, expand=True)
 
     def _refresh():
-        items = favorites.all()
+        # Resolve each reference now, so edits show and removed items don't.
+        items = []
+        for ref in favorites.all():
+            content_item = app.content.item(ref["kind"], ref["ref_id"])
+            if content_item:
+                items.append({**ref, "title": content_item["title"]})
         if items:
             list_view.controls = _grouped(items)
             body.content = list_view

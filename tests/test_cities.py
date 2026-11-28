@@ -12,7 +12,7 @@ from domain.city_search import search  # noqa: E402
 from domain.location import Location, nearest_city  # noqa: E402
 from domain.prayer import _calculate_prayers  # noqa: E402
 
-SEED = json.loads((ROOT / "assets" / "content" / "cities.json").read_text(encoding="utf-8"))["data"]
+SEED = json.loads((ROOT / "assets" / "content" / "v2" / "cities.json").read_text(encoding="utf-8"))["data"]
 
 
 def test_seed_fully_valid_and_has_default():

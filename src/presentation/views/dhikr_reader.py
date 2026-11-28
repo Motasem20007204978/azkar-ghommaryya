@@ -1,11 +1,8 @@
 """Generic dhikr/wird reader — tap-to-count screen for any DhikrSession.
 
-Consumed via `app.pending_reader = (session, title, back_route)`, set by the
-caller right before navigating to "/reader" — used by Home's wird play
-button and by Favorites (see home.py / favorites.py). A single-item session
-with a very large count (>= FREE_COUNT) is treated as an open/free tally,
-same idea as the tasbih screen's "حر" pill, since favorited items don't
-carry an original repeat count.
+Consumed via `app.pending_reader = (session, title, back_route, ref)`, set by
+presentation.controls.content_nav.open_item right before navigating to
+"/reader"; `ref` is the (section_id, item_id) the favorite button saves.
 """
 from __future__ import annotations
 import asyncio
@@ -17,32 +14,28 @@ from core.theme import FS, AR_FONT
 from domain.dhikr import DhikrSession
 from presentation.controls.nav import build_top_bar, go
 
-FREE_COUNT = 999_999
-
 
 def build(page: ft.Page, app) -> ft.View:
     t = theme.active()
 
     pending = getattr(app, "pending_reader", None)
     if pending is not None:
-        session, title, back_route = pending
+        session, title, back_route, ref = pending
     else:
         session, title, back_route = DhikrSession([{"text": "لا يوجد محتوى لعرضه", "count": 1}]), "القارئ", "/home"
+        ref = None
 
     favorites = app.favorites
 
-    # Favorites the WHOLE session (every sentence, each keeping its own
-    # repeat count) as one unit, not just whichever sentence happens to be
-    # on screen — an azkar-menu session is a list of many separately-
-    # counted sentences, not a single text like ahzab/adiya/awrad.
+    # Saves a reference to the whole content item, not the line on screen.
     def _fav_icon() -> str:
-        return ft.Icons.FAVORITE_ROUNDED if favorites.is_favorite_items(session.items) \
+        return ft.Icons.FAVORITE_ROUNDED if ref and favorites.is_favorite(*ref) \
             else ft.Icons.FAVORITE_BORDER_ROUNDED
 
-    fav_button = ft.IconButton(icon=_fav_icon(), icon_color=t.accent)
+    fav_button = ft.IconButton(icon=_fav_icon(), icon_color=t.accent, visible=ref is not None)
 
     def _toggle_favorite(_=None):
-        favorites.toggle_items(session.items, title, title)
+        favorites.toggle(*ref)
         fav_button.icon = _fav_icon()
         page.update()
 
@@ -129,13 +122,12 @@ def build(page: ft.Page, app) -> ft.View:
 
     def _refresh():
         item = session.current
-        free = item["count"] >= FREE_COUNT
         _lbl_progress.value = f"{session.idx + 1} / {session.total_items}"
         _lbl_text.value = item["text"]
-        fraction = 0.0 if free or item["count"] == 0 else item["done"] / item["count"]
+        fraction = 0.0 if item["count"] == 0 else item["done"] / item["count"]
         _ring.value = fraction
         _lbl_count.value = str(item["done"])
-        _lbl_of_target.value = "" if free else f"من {item['count']}"
+        _lbl_of_target.value = f"من {item['count']}"
         left_btn.disabled = session.idx == 0
         right_btn.disabled = session.idx == session.total_items - 1
         fav_button.icon = _fav_icon()
