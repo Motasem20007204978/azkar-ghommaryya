@@ -142,6 +142,11 @@ kind of screen does.
 
 ## Upload commands
 
+Use `tools/publish_content.py` (see
+[RELEASE_AND_CONTENT_RULES.md](RELEASE_AND_CONTENT_RULES.md)): it validates
+before uploading and keeps the order right. The raw commands below skip those
+checks.
+
 Run from the repo root (`D:\django-projects\azkar-app`).
 
 **Upload / update all content files**
@@ -175,10 +180,10 @@ private and returns 403.
 
 ## Workflow: publish a content change
 
-1. Edit the file in `assets/content/v2/`.
-2. Raise its `"version"`.
-3. Run `uv run --with pytest python -m pytest tests/test_content_menu.py`.
-4. Upload (see above) and verify (see below).
+1. Edit the file in `assets/content/v2/` and raise its `"version"`.
+2. `uv run python tools/publish_content.py --preview`
+3. `uv run python tools/publish_content.py`
+4. Commit the files.
 
 ## Workflow: publish a new app release
 

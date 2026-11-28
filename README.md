@@ -37,47 +37,34 @@ uv sync --group assets
 
 ```
 azkar-app/
-├── pyproject.toml              ← تعريف المشروع والتبعيات (uv)
-├── uv.lock                     ← ملف القفل
-├── main.py                     ← نقطة الدخول (ft.run) — يضيف src/ إلى sys.path
+├── main.py                 ← نقطة الدخول والتنقل
+├── pyproject.toml          ← الإصدار والتبعيات وإعدادات أندرويد
 ├── assets/
-│   ├── fonts/
-│   │   ├── Amiri-Regular.ttf
-│   │   └── Amiri-Bold.ttf
-│   ├── icons/
-│   └── images/
-├── tools/                      ← أدوات توليد الأصول (dev فقط)
-│
+│   ├── content/v2/         ← menu.json (القائمة الجانبية) وملف لكل قسم
+│   ├── fonts/  images/
+├── tools/                  ← publish_content.py وأدوات توليد الأصول
+├── scripts/                ← بناء APK والتحقق منه
+├── tests/
+├── docs/
 └── src/
-    ├── core/                   ← أدوات مشتركة (بدون منطق أعمال)
-    │   ├── arabic.py           ← ar(), ar_num() — تمرير مباشر (Flutter يشكّل العربية تلقائياً)
-    │   └── theme.py            ← الألوان، مسارات الأصول، أسماء الخطوط
-    │
-    ├── data/                   ← محتوى ثابت (قوائم الأذكار والأوراد)
-    │   ├── azkar.py            ← أذكار الصباح / المساء / معقبات الصلاة
-    │   ├── wird.py             ← الورد اليومي، الوظيفة الشاذلية، الورد العام
-    │   └── content.py          ← الحِكَم، الأدعية، أقسام الجمعة
-    │
-    ├── domain/                 ← منطق الأعمال (بدون كود واجهة)
-    │   ├── dhikr.py            ← DhikrSession — تتبع العداد والتقدم
-    │   ├── favorites.py        ← FavoritesRepository — حفظ المفضلة (JSON)
-    │   ├── tasbih_stats.py     ← TasbihStatsRepository — إحصائيات المسبحة اليومية
-    │   ├── _storage.py         ← مخزن JSON بسيط (بديل Flet-native لـ Kivy JsonStore)
-    │   └── prayer.py           ← PrayerSchedule — حساب أوقات الصلاة عبر adhanpy
-    │
-    └── presentation/
-        ├── controls/
-        │   ├── cards.py         ← PrayerCard, WirdCard, HikmaCard
-        │   └── nav.py           ← build_nav_bar, build_top_bar, go()
-        └── views/
-            ├── splash.py        ← شاشة البداية
-            ├── home.py          ← الرئيسية (صلاة + ورد + حكمة + وصول سريع + قائمة جانبية)
-            └── tasbih.py        ← المسبحة الرقمية
+    ├── core/               ← الإصدار والسمات
+    ├── data/               ← المدن وقائمة الوصول السريع
+    ├── domain/             ← المحتوى ومزامنته، المفضلة، الصلاة، التخزين
+    ├── presentation/       ← controls/ و views/
+    └── updater/            ← فحص التحديثات والتحديث الإلزامي
 ```
 
-الشاشات المتبقية (قائمة الأذكار، الأوراد، الأدعية، الأحزاب، المفضلة، أوقات
-الصلاة، الإعدادات) لم تُنقل بعد إلى Flet؛ التنقل إليها يعرض شاشة مؤقتة
-"لم يُنقل بعد" ريثما يتم نقلها تدريجياً.
+## الاختبارات
+
+```bash
+uv run --with pytest python -m pytest tests
+```
+
+اختبارات `test_hetzner_links.py` تتصل بالخادم وتفشل ما لم تكن الملفات منشورة.
+
+## المحتوى والإصدارات
+
+قبل أي نشر اقرأ [docs/RELEASE_AND_CONTENT_RULES.md](docs/RELEASE_AND_CONTENT_RULES.md).
 
 ---
 
@@ -91,8 +78,8 @@ Kivy الذي كان يتطلب `arabic-reshaper` + `python-bidi` يدوياً.
 
 ## ملاحظات تقنية
 
-- **أوقات الصلاة** — تُحسب يومياً لمدينة غزة عبر مكتبة `adhanpy` (طريقة
-  Egyptian + مذهب Shafi) مع تعديلات دقيقة لمطابقة تقويم أوقاف غزة.
+- **أوقات الصلاة** — تُحسب دون إنترنت بمكتبة `adhanpy` بحسب المدينة المختارة
+  أو أقرب مدينة للموقع (انظر `docs/PRAYER_LOCATION.md`)، والافتراضية غزة.
 - **الفضليات وإحصائيات المسبحة** — تُحفظ في ملفات JSON تحت مجلد بيانات
   المستخدم (`FLET_APP_STORAGE_DATA` عند التغليف، أو `~/.azkar_app` أثناء
   التطوير) عبر `domain/_storage.py`.

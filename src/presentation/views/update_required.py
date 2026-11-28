@@ -44,12 +44,20 @@ def build(page: ft.Page, meta, on_retry) -> ft.View:
                   "من قائمة التنزيلات لتثبيته يدويًا.", FS.SMALL, t.text_muted_on_page),
         ]
     else:
-        content += [
-            _line("لتحميل التحديث يلزم الاتصال بالإنترنت.", FS.BODY, t.text_muted_on_page),
-            _button("إعادة المحاولة", lambda _: on_retry()),
-        ]
+        status = _line("لتحميل التحديث يلزم الاتصال بالإنترنت.", FS.BODY, t.text_muted_on_page)
 
-    return ft.View(
+        async def _retry(_=None):
+            status.value = "جارٍ التحقق..."
+            page.update()
+            await on_retry()
+            # A successful check replaces this screen; still here means it failed.
+            if page.views and page.views[-1] is view:
+                status.value = "تعذّر الاتصال. تحقق من الإنترنت ثم أعد المحاولة."
+                page.update()
+
+        content += [status, _button("إعادة المحاولة", _retry)]
+
+    view = ft.View(
         route=page.route,
         controls=[
             ft.Container(
@@ -62,3 +70,4 @@ def build(page: ft.Page, meta, on_retry) -> ft.View:
         padding=0,
         bgcolor=t.page_bg,
     )
+    return view

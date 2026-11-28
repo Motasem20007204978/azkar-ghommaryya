@@ -64,6 +64,8 @@ class AppState:
         # "/section" (section id) and "/item" (section id, item id, back route).
         self.pending_section = None
         self.pending_item = None
+        # Synced content is on disk but not loaded yet (see main()._rebuild).
+        self.content_stale = False
         # Set to a real callback in main(); lets a screen (e.g. Settings,
         # after switching themes) force the current route to rebuild.
         self.rebuild = lambda: None
@@ -86,6 +88,7 @@ class AppState:
     def reload_content(self):
         """Re-read content JSON (bundled seed + any synced cache) and drop the
         sessions built from it. Called after content_sync finds updates."""
+        self.content_stale = False
         self.content.reload()
         self.prayer_schedule.invalidate()  # city data (offsets/method) may have changed
         self._sessions = {}
@@ -165,13 +168,17 @@ def main(page: ft.Page):
 
     def _rebuild():
         nav.current_back_route = None
+        # Synced content is applied only on the way into Home, so it never
+        # redraws a screen someone is reading or counting on.
+        if app and app.content_stale and page.route == "/home":
+            app.reload_content()
         page.views.clear()
         required = forced_update.pending() if page.route != "/splash" else None
         if page.route == "/splash":
             view = splash.build(page, ready)
         elif required:
             view = _view("update_required").build(
-                page, required, on_retry=lambda: page.run_task(_check_update))
+                page, required, on_retry=_check_update)
         else:
             builder = _BUILDERS.get(page.route)
             view = builder(page, app) if builder else _placeholder(page, page.route)
@@ -219,8 +226,9 @@ def main(page: ft.Page):
         from domain import content_sync
         updated = await content_sync.sync_all()
         if updated:
-            app.reload_content()
-            app.rebuild()
+            app.content_stale = True
+            if page.route == "/home":
+                _rebuild()
 
     async def _check_update():
         # Lazy: pulls in updater.update_controller (+ httpx, same reasoning

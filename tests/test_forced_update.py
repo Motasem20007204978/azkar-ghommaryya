@@ -164,3 +164,27 @@ def test_a_corrected_link_reaches_blocked_users(user_data):
     _check(ReleaseMetadata(9999, "9.0.0", "https://example.com/fixed", True, "notes"))
     assert forced_update.pending().drive_url == "https://example.com/fixed"
     assert _view_buttons(_blocked_view()) == ["تحديث"]
+
+
+def _retry_button(view):
+    def _walk(c):
+        if isinstance(c, ft.TextButton):
+            yield c
+        for child in [*(getattr(c, "controls", None) or []), getattr(c, "content", None)]:
+            if isinstance(child, ft.Control):
+                yield from _walk(child)
+    return next(b for c in view.controls for b in _walk(c))
+
+
+def test_retry_says_when_the_server_is_still_unreachable(user_data):
+    from presentation.views import update_required
+
+    async def _still_offline():
+        pass
+
+    page = SimpleNamespace(route="/home", views=[], update=lambda: None)
+    meta = ReleaseMetadata(9999, "9.0.0", "", True, "")
+    view = update_required.build(page, meta, on_retry=_still_offline)
+    page.views.append(view)
+    asyncio.run(_retry_button(view).on_click(None))
+    assert any("تعذّر" in (t or "") for c in view.controls for t in _texts(c))
